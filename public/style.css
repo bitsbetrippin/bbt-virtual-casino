@@ -15,3 +15,13 @@ dialog{width:min(92%,460px);padding:24px}dialog::backdrop{background:#020916aa}f
 #spin,header button:last-child:not(#all){background:#78f5ed;color:#062335}
 #spin{width:100%;font-size:17px}#spin:disabled{opacity:.6}
 @media(prefers-reduced-motion:no-preference){.rolling b{animation:roll .14s infinite alternate}@keyframes roll{to{transform:rotateX(75deg);filter:blur(4px)}}}
+.cabinet{width:min(96%,520px);border-color:#52ccd5;background:radial-gradient(ellipse at top,#143953,#060d1c 75%);box-shadow:0 18px 90px #0009}
+.cabinet small{color:#89dce5;font-size:11px;letter-spacing:1px}
+.cabinet h2{margin:10px 0}.cabinet strong{color:#ffdf86}
+#message{white-space:pre-line;font-size:18px;line-height:1.6;color:white}
+#actions,#table{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+#actions button,#actions select{flex:1;background:#73eddf;color:#0a1c31;border-radius:10px;padding:13px;font-weight:700}
+#table .reels{width:100%;margin:0}
+#table button{flex:1;padding:16px 0;font-size:18px}
+#table button[aria-pressed=true]{background:#ffdf86;color:#101322;transform:translateY(-6px)}
+li button{width:100%;text-align:left}
