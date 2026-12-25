@@ -25,3 +25,6 @@ dialog{width:min(92%,460px);padding:24px}dialog::backdrop{background:#020916aa}f
 #table button{flex:1;padding:16px 0;font-size:18px}
 #table button[aria-pressed=true]{background:#ffdf86;color:#101322;transform:translateY(-6px)}
 li button{width:100%;text-align:left}
+.reels b{color:var(--accent,#ffdf86);border-color:var(--accent,#487393)}
+#actions select{max-width:100%;flex:1 1 42%;font-size:14px}
+#actions select[aria-label=Selection]{flex-basis:100%}

@@ -55,3 +55,15 @@ test('all stations settle with bounded payouts and no shoe disclosure',()=>{
   }
  }
 })
+
+test('double takes exactly one final card and settles both stakes',()=>{
+ for(const [card,gross] of [[8,400],[5,200],[1,0]]){
+  const state={id:'4-0',step:1,hand:[3,4],house:[8,6],deck:[7,card]}
+  const end=advance(state,'Double down')
+  assert.equal(end.stake,200)
+  assert.equal(end.gross,gross)
+  assert.equal(state.hand.length,3)
+  assert.equal(advance(state,'Double down'),null)
+ }
+ assert.equal(advance({id:'4-0',step:1,hand:[8,7],house:[8,6],deck:[6]},'Double down').gross,0)
+})
