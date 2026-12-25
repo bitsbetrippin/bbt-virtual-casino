@@ -28,6 +28,12 @@ with sync_playwright() as p:
             assert page.locator('#title').inner_text()==title
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
+            if i in (6,7):
+                page.get_by_label("Bet type").select_option("Corner")
+                page.get_by_label("Selection",exact=True).select_option("Corner 1/2/4/5")
+                click("Place bet")
+                ready()
+                expect(page.locator("#message")).to_contain_text("Corner 1/2/4/5")
             if i>=15:
                 cards=page.locator('#table button')
                 expect(cards).to_have_count(5)
@@ -50,6 +56,10 @@ with sync_playwright() as p:
                 click('Stand' if i<12 else 'Roll' if i==12 else 'Check')
                 ready()
             else: raise AssertionError(title)
+            if i==12:
+                click("Field")
+                ready()
+                expect(page.locator("#message")).to_contain_text("Field")
             assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
             print(width,title,flush=True)
             click('Floor')
@@ -84,3 +94,23 @@ with sync_playwright() as p:
     assert first==api.post(path,headers=headers,data=data).json()
     assert first['available']==before-100+first['gross']
     print('Replay and origin checks passed')
+    def play(body):
+        h={**headers,'Idempotency-Key':str(uuid.uuid4())}
+        res=api.post(path,headers=h,data=body)
+        assert res.ok, res.status
+        return h,res.json()
+    for attempt in range(20):
+        before=api.get(path,headers=headers).json()['available']
+        _,hand=play({'id':'4-0','step':0,'action':'Deal'})
+        if 'actions' not in hand: continue
+        assert 'Double down' in hand['actions']
+        body={'id':'4-0','round':hand['round'],'step':1,'action':'Double down'}
+        h,end=play(body)
+        assert end['stake']==200 and end['available']==before-200+end['gross']
+        assert api.post(path,headers=h,data=body).json()==end
+        stale={**headers,'Idempotency-Key':str(uuid.uuid4())}
+        assert api.post(path,headers=stale,data=body).status==409
+        assert api.get(path,headers=headers).json()=={'active':None,'available':end['available']}
+        print('Double down settled once, replay matched, stale action rejected')
+        break
+    else: raise AssertionError('No playable blackjack hand')

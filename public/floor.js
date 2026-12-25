@@ -1,3 +1,4 @@
+import {slots,wheel} from './practice-rules.js'
 import {stations} from './stations.js'
 const get=s=>document.querySelector(s)
 const api='/api/practice',headers={'X-Practice':'1'}
@@ -9,7 +10,7 @@ cabinet.setAttribute('aria-labelledby','title')
 cabinet.innerHTML=`<form method="dialog"><button>Floor</button></form><small>ORBITAL · PRACTICE</small>
 <h2 id="title"></h2><strong id="balance"></strong>
 <div id="table"></div><p id="message" role="status"></p><div id="actions"></div>
-<p id="rules"></p><small>1 bbtUSD per round · Fictional credits only</small>`
+<p id="rules"></p><small>1 bbtUSD base stake · Fictional credits only</small>`
 document.body.append(cabinet)
 const table=get('#table'),actions=get('#actions'),message=get('#message')
 const symbols=['◆★♠☾7','♠☾†♦V','火金龍玉福','☾★▲♠W','₿Ξ◆⛏B','✦☄☾◉Ω']
@@ -70,17 +71,32 @@ function render(data){
   }
   table.append(reels)
   choices=['Spin']
-  rules='Three '+icons[4]+' symbols return 20×, other triples 10×, pairs 1×. Five equally likely symbols per reel.'
+  const {pairs,triples,accent}=slots[id]
+  reels.style.setProperty('--accent',accent)
+  rules='Triples · '+icons.map((x,i)=>x+' '+triples[i]+'×').join(' / ')+
+    ' · Exact pairs on reels 1–2, 2–3, 1–3 return '+pairs.map(n=>n+'×').join(', ')+'. Five equal symbols per reel.'
  }else if(zone==='Roulette'){
-  choices=['Red','Black','Odd','Even']
-  rules='Color and parity return 2×. Green loses on outside bets. Single numbers return 36×.'
-  const select=document.createElement('select')
-  select.setAttribute('aria-label','Pocket')
-  for(let i=0;i<(id==='2-0'?37:38);i++) select.add(new Option(i===37?'00':String(i)))
-  actions.append(select)
-  button('Bet number',()=>send(select.value))
+  choices=['Red','Black','Odd','Even','Low','High']
+  rules='Low 1–18, High 19–36, color and parity return 2×. Green loses outside. Other gross returns appear beside each selection.'
+  const bets=wheel(id==='3-0')
+  const group=document.createElement('select')
+  const pick=document.createElement('select')
+  group.setAttribute('aria-label','Bet type')
+  pick.setAttribute('aria-label','Selection')
+  for(const type of ['Number','Dozen','Column','Split','Street','Corner','Six-line']) group.add(new Option(type))
+  group.onchange=()=>{
+   pick.replaceChildren()
+   for(const [label,values] of bets){
+    if(group.value==='Number'?values.length===1:label.startsWith(group.value+' ')){
+     pick.add(new Option(label+' · '+36/values.length+'×',label))
+    }
+   }
+  }
+  group.onchange()
+  actions.append(group,pick)
+  button('Place bet',()=>send(pick.value))
  }else if(zone==='Blackjack'){
-  rules=(id==='7-0'?'One deck':'Seven decks')+' · Fresh shuffle. Hit or stand. Dealer stands on soft 17. Blackjack pays 3:2. No doubling, insurance or splits.'
+  rules=(id==='7-0'?'One deck':'Seven decks')+' · Fresh shuffle. Hit or stand. Dealer stands on soft 17. Blackjack pays 3:2. Double down adds 1 credit for one final card on your opening hand. No insurance or splits.'
  }else if(zone==='Video poker'){
   rules='Gross returns from royal flush down · '+(id==='10-1'?'250, four deuces 200, wild royal 25, five of a kind 15, straight flush 9, quads 5, full house 3, flush 2, straight 2, trips 1.':
   id==='11-0'?'250, 50, quads A/2–4/5–K 160/80/50, full house 10, flush 7, straight 5, trips 3, two pair 1, high pair J+ 1.':'250, 50, 25, 9, 6, 4, 3, 2, 1 for Jacks or better.')
@@ -93,15 +109,15 @@ function render(data){
    b.setAttribute('aria-pressed',!!held[i])
   })
  }else if(id==='8-0'){
-  choices=['Roll']
-  rules='Pass line · 7 or 11 wins, 2, 3 or 12 loses. Otherwise repeat the point before 7 to win even money.'
+  choices=['Roll','Don’t pass','Field']
+  rules='Roll plays Pass. 7 or 11 wins, 2, 3 or 12 loses. Otherwise make the point before 7. Don’t pass reverses this with 12 pushing on the first roll. Field returns 3× on 2 or 12, 2× on 3, 4, 9, 10 or 11 in one roll.'
  }else if(id==='9-1'){
   choices=['Player','Banker','Tie']
   rules='Eight decks · Player pays 1:1, Banker 0.95:1, Tie 8:1. Ties push side bets.'
  }else rules='Heads-up checkdown · Fixed stake. Opponent always checks. Check through the river or fold. Best five cards win.'
  get('#rules').textContent=rules
- if(data.gross!==undefined) message.textContent+='\n'+(data.gross===100?'Push':data.gross?'Returned '+money(data.gross):'Lost 1 bbtUSD')
- for(const option of data.actions||choices) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
+ if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?'Push':data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
+ for(const option of data.actions||choices) if(option!=='Double down'||data.available>=100) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}
 }
 async function openStation(selected){

@@ -37,10 +37,18 @@ export default {
   const {id,round}=state
   const response=JSON.stringify({...output,id,round,step:++state.step})
   const batch=[]
-  if(!running) batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,'demo',?,?,'floor-v1',100)",round,key,id))
+  if(!running) batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,'demo',?,?,'floor-v2',100)",round,key,id))
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
   if(output.gross!==undefined){
-   batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",round,output.gross))
+   // Both stakes and the completed step commit together. The key on the
+   // action row prevents a second debit on a replay, even across tabs.
+   const doubled=output.stake===200
+   if(doubled){
+    const extra=round+'-double'
+    batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,'demo',?,?,'floor-v2',100)",extra,key,id))
+    batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",extra,output.gross/2))
+   }
+   batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",round,doubled?output.gross/2:output.gross))
    if(running) batch.push(sql('DELETE FROM practice_active WHERE round_id=?',round))
   }else if(running) batch.push(sql('UPDATE practice_active SET state=?,response=? WHERE round_id=?',JSON.stringify(state),response,round))
   else batch.push(sql("INSERT INTO practice_active VALUES('demo',?,?,?)",round,JSON.stringify(state),response))

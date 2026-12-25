@@ -21,12 +21,9 @@ export function total(cards){
  const sum=values.reduce((s,v)=>s+(v===14?1:Math.min(v,10)),0)
  return values.includes(14)&&sum<=11?sum+10:sum
 }
-export function result(n){
- const reels=[Math.floor(n/25),Math.floor(n/5)%5,n%5]
- const count=new Set(reels).size
- return {reels,gross:count===1?(n===124?2000:1000):count===2?100:0}
-}
-
+import {spinResult as result,wheel,color,dice} from './public/practice-rules.js'
+export {result}
+const wheels={'2-0':wheel(false),'3-0':wheel(true)}
 const names=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush','Five of a kind']
 function score(values,flush){
  const counts={}
@@ -83,27 +80,16 @@ export function advance(state,action){
  const done=(text,gross,extra={})=>({text,gross,...extra})
  const wait=(text,actions,extra={})=>({text,actions,...extra})
  if(station.zone==='Slots'&&action==='Spin'){
-  const spin=result(random(125))
-  return done(spin.gross===100?'Pair · Stake returned':spin.gross?'Triple':'No match',spin.gross,spin)
+  const spin=result(random(125),id)
+  return done(new Set(spin.reels).size===1?'Triple':spin.gross?'Paying pair':'No payout',spin.gross,spin)
  }
  if(station.zone==='Roulette'){
+  const values=wheels[id].get(action)
+  if(!values) return null
   const n=random(id==='2-0'?37:38)
-  const color=n===0||n===37?'Green':[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n)?'Red':'Black'
-  const pocket=n===37?'00':String(n)
-  if(!['Red','Black','Odd','Even'].includes(action)&&!Array.from({length:id==='2-0'?37:38},(_,i)=>i===37?'00':String(i)).includes(action)) return null
-  const win=color!=='Green'&&(action===color||action===(n%2?'Odd':'Even'))
-  return done(pocket+' · '+color,action===pocket?3600:win?200:0)
+  return done(action+' → '+(n===37?'00':n)+' · '+color(n),values.includes(n)?3600/values.length:0)
  }
- if(id==='8-0'&&action==='Roll'){
-  const a=random(6)+1,b=random(6)+1,n=a+b
-  const text=a+' + '+b+' = '+n
-  if(start){
-   if([7,11].includes(n)) return done(text+' · Natural',200)
-   if([2,3,12].includes(n)) return done(text+' · Craps',0)
-   state.point=n
-  }else if(n===state.point||n===7) return done(text+(n===7?' · Seven out':' · Point made'),n===7?0:200)
-  return wait(text+' · Point '+state.point,['Roll'])
- }
+ if(id==='8-0') return dice(state,action,random(6)+1,random(6)+1)
  if(id==='9-1'&&['Player','Banker','Tie'].includes(action)){
   const deck=shoe(8),p=deck.splice(0,2),b=deck.splice(0,2)
   if(Math.max(points(p),points(b))<8){
@@ -122,15 +108,17 @@ export function advance(state,action){
  }
  const {hand,house,deck}=state
  if(station.zone==='Blackjack'){
-  if(!start&&!['Hit','Stand'].includes(action)) return null
-  if(action==='Hit') hand.push(deck.pop())
+  const double=action==='Double down'
+  if(double&&hand.length!==2) return null
+  if(!start&&!double&&!['Hit','Stand'].includes(action)) return null
+  if(double||action==='Hit') hand.push(deck.pop())
   const t=total(hand),dealer=()=>total(house)
   const you='You '+display(hand)+' · '+t
-  if(t<21&&dealer()!==21&&action!=='Stand') return wait(you+'\nDealer '+label(house[0])+' ◼',['Hit','Stand'])
+  if(!double&&t<21&&dealer()!==21&&action!=='Stand') return wait(you+'\nDealer '+label(house[0])+' ◼',hand.length===2?['Hit','Stand','Double down']:['Hit','Stand'])
   const natural=t===21&&hand.length===2
   if(!natural&&t<=21) while(dealer()<17) house.push(deck.pop())
   const gross=t>21?0:natural?(dealer()===21?100:250):dealer()>21||t>dealer()?200:t===dealer()?100:0
-  return done(you+'\nDealer '+display(house)+' · '+dealer(),gross)
+  return done(you+'\nDealer '+display(house)+' · '+dealer(),double?2*gross:gross,{stake:double?200:100})
  }
  if(station.zone==='Video poker'){
   if(start) return wait('Select cards to hold',['Draw'],{cards:hand.map(label)})

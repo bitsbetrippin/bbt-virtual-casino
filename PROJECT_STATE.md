@@ -1,6 +1,6 @@
-# BBT Virtual Casino v0.2.0-alpha.5
+# BBT Virtual Casino v0.2.0-alpha.6
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 19 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 23 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
 ## Design and handoff
 
@@ -44,3 +44,9 @@ Branch `feat/practice-recovery-ci` stacks on PR #5. Browser CI keeps the static 
 Local verification on 2026-12-25 passed 19 Node tests, both SQLite races and 36 station walkthroughs using Chromium at 1440px and a 390px touch-enabled emulated viewport. Tested all three video poker reloads on both widths, interrupted spin recovery, origin rejection and idempotent replay. The workspace used a loopback network interface shim, cached Wrangler 4.177.0 and a local Chromium binary. CI uses stock Ubuntu and Playwright Chromium. No physical device testing.
 
 Coverage is one play path per station, not every control or rule. Next expand the incomplete rules listed in README and test alternate actions, simultaneous tabs and stale requests. Slots still share math, roulette bets are limited, blackjack is fresh-shuffle hit/stand, craps is pass-line only and heads-up Hold’em is check/fold only. No live accounts, multi-user sessions or deployment. Defer owner testing until full integrated verification.
+
+## Alpha 6 · Expanded practice games
+
+New rounds use floor-v2. Six distinct slot paytables return 120 credits per 125 equiprobable stops. Roulette adds outside bets and combinations on 1–36. Craps adds don’t pass and field. A blackjack double draws exactly once, with a second one-credit reservation and both receipts in the same local D1 batch. An action replay returns the stored response. Existing pass-line rounds remain compatible.
+
+Run node --test, python3 race.py and bash check-practice.sh. Browser coverage now includes roulette corners and field. The API suite retries a settled double, rejects a stale second key and checks the wallet. Continue with split hands, Hold’em betting, multi-tab tests, visuals and authenticated profiles. Keep the build local, with no owner playtest until integrated verification.
