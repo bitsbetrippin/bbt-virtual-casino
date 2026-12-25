@@ -1,6 +1,6 @@
-# BBT Virtual Casino v0.2.0-alpha.1
+# BBT Virtual Casino v0.2.0-alpha.2
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for six local checks covering the initial grant migration, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for eleven local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
 ## Design and handoff
 
@@ -13,6 +13,14 @@ Orbit is a navigation study. The artwork is original AI-generated concept art co
 
 ## Wallet preview
 
-Run `python3 race.py` to check separate writers and persistence. Six Node checks and the SQLite race passed locally. Apply both numbered migrations in order to an empty test database. Never expose these writes directly to the browser. The ledger view derives available and reserved minor units from immutable records. Amount caps are provisional. A settled gross payout includes returned stake. A refund must equal the reservation. A duplicate insert aborts. The future authenticated service must compare the prior request and return its saved result on an identical retry, rejecting conflicting payloads.
+Run `python3 race.py` to check separate writers and persistence. Apply all three numbered migrations in order to an empty test database. Never expose these writes directly to the browser. The ledger view derives available and reserved minor units from immutable records. Amount caps are provisional. A settled gross payout includes returned stake. A refund must equal the reservation. A duplicate insert aborts. The future authenticated service must compare the prior request and return its saved result on an identical retry, rejecting conflicting payloads.
 
-Next implement verified identity, profile and session boundaries before connecting wallet writes. Add D1-specific tests, reconciliation, interrupted round recovery and performance measurements before enabling play. No live bindings or credentials are included.
+## v0.2.0-alpha.2 · Account activation
+
+Branch `feat/player-activation` builds on `feat/wallet-journal` (PR #2). Migration 0003 creates profiles and credits 500,000 minor units once on verification. On upgrade it fills missing profiles and grants for already verified players, preserving existing grants and open wagers. Review verified rows before any future non-test migration. Do not issue an additional grant from application code.
+
+The server-only helper in `activation.js` accepts the pending registration ID and verified email from a trusted identity integration. A false result means no state change. It cannot authorize a session. No browser route invokes this helper. Email verification itself, authentication, sessions, profile editing, live D1 and wagering remain unavailable.
+
+Local checks on 2026-12-25 passed with Node 24 (`node --test`, 11 tests) and Python SQLite (`python3 race.py`, concurrent activation and reservation races with reopen). The adapter test runs SQL through a local D1-shaped stub. Cloudflare D1 still needs integration coverage.
+
+Next test migrations and the helper on local D1, bind an established auth provider's verified registration to the pending player ID, then implement revocable sessions and authenticated profile access. Keep writes server-only. Follow with retry-safe wallet responses and reconciliation.
