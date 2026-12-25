@@ -10,3 +10,8 @@ main{overflow:auto}section{position:relative;min-width:660px}img{display:block;w
 @media(prefers-reduced-motion:reduce){.pin:after{animation:none}}
 footer,p{font-size:13px;color:#a6bdcd}footer span:first-child{letter-spacing:2px;color:#7deafa}
 dialog{width:min(92%,460px);padding:24px}dialog::backdrop{background:#020916aa}form{float:right}h2{margin:5px 0 20px}ul{list-style:none;padding:0}li{border-top:1px solid #284557;padding:10px 0}
+.reels{display:flex;gap:8px;margin:22px 0}
+.reels b{flex:1;text-align:center;font:900 clamp(48px,12vw,78px) system-ui;color:#ffdf86;background:linear-gradient(#172642,#070c1d,#172642);border:1px solid #487393;border-radius:14px;margin:0;text-shadow:0 0 22px #ef802488}
+#spin,header button:last-child:not(#all){background:#78f5ed;color:#062335}
+#spin{width:100%;font-size:17px}#spin:disabled{opacity:.6}
+@media(prefers-reduced-motion:no-preference){.rolling b{animation:roll .14s infinite alternate}@keyframes roll{to{transform:rotateX(75deg);filter:blur(4px)}}}
