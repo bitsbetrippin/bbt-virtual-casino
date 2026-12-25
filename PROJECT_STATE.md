@@ -1,4 +1,4 @@
-# BBT Virtual Casino v0.2.0-alpha.4
+# BBT Virtual Casino v0.2.0-alpha.5
 
 Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 19 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
@@ -13,9 +13,9 @@ Orbit is a navigation study. The artwork is original AI-generated concept art co
 
 ## Wallet preview
 
-Run `python3 race.py` to check separate writers and persistence. Apply all three numbered migrations in order to an empty test database. Never expose these writes directly to the browser. The ledger view derives available and reserved minor units from immutable records. Amount caps are provisional. A settled gross payout includes returned stake. A refund must equal the reservation. A duplicate insert aborts. The future authenticated service must compare the prior request and return its saved result on an identical retry, rejecting conflicting payloads.
+Run `python3 race.py` to check separate writers and persistence. The practice command applies all five numbered migrations in order to local D1. Never expose these writes directly to the browser. The ledger view derives available and reserved minor units from immutable records. Amount caps are provisional. A settled gross payout includes returned stake. A refund must equal the reservation. A duplicate insert aborts. The future authenticated service must compare the prior request and return its saved result on an identical retry, rejecting conflicting payloads.
 
-## v0.2.0-alpha.4 · Account activation
+## v0.2.0-alpha.2 · Account activation
 
 Branch `feat/player-activation` builds on `feat/wallet-journal` (PR #2). Migration 0003 creates profiles and credits 500,000 minor units once on verification. On upgrade it fills missing profiles and grants for already verified players, preserving existing grants and open wagers. Review verified rows before any future non-test migration. Do not issue an additional grant from application code.
 
@@ -33,6 +33,14 @@ Use npm run practice as described in README. The separate practice.toml Worker r
 
 The separate local Worker now covers all 18 station names through 12 pins and the directory. See README for reduced rules. Migration 0005 tracks actions and a single open round. The server stores hidden cards and atomically writes each step with its receipt or active state. Retry keys return the recorded result. The previous practice_spins table is retained for prior results. No changes to staging bindings.
 
-Run node --test, python3 race.py and practice_smoke.py against a disposable npm run practice instance. The browser suite uses a desktop directory and narrow floor pins, a reload during video poker, an origin rejection and a duplicate request. CI still tests the static preview separately.
+Run node --test, python3 race.py and practice_smoke.py against a disposable npm run practice instance. The browser suite uses a desktop directory and narrow floor pins, a reload during video poker, an origin rejection and a duplicate request. At alpha 4 CI covered only the static browser preview.
 
 Continue without asking the owner for a partial playtest. Next add complete table controls and distinct game treatments, including split/double, broader roulette and dice bets, Hold’em betting and opponents, and distinct slot mechanics. Review paytables, reconnect and cross-tab recovery, complete the station artwork and navigation, then verify every game together. Verified identity, sessions and authenticated profiles remain open. No public deployment, merge or paid resources.
+
+## Alpha 5 · Integrated CI and recovery
+
+Branch `feat/practice-recovery-ci` stacks on PR #5. Browser CI keeps the static test and now runs `bash check-practice.sh` against a separate temporary Wrangler local D1 instance. The practice header reads the current hand when the floor loads and on focus. A replay refreshes the authoritative active state. A late reply no longer clears a different pending key. Unsubmitted video poker holds are scoped to a tab and the current round and step.
+
+Local verification on 2026-12-25 passed 19 Node tests, both SQLite races and 36 station walkthroughs using Chromium at 1440px and a 390px touch-enabled emulated viewport. Tested all three video poker reloads on both widths, interrupted spin recovery, origin rejection and idempotent replay. The workspace used a loopback network interface shim, cached Wrangler 4.177.0 and a local Chromium binary. CI uses stock Ubuntu and Playwright Chromium. No physical device testing.
+
+Coverage is one play path per station, not every control or rule. Next expand the incomplete rules listed in README and test alternate actions, simultaneous tabs and stale requests. Slots still share math, roulette bets are limited, blackjack is fresh-shuffle hit/stand, craps is pass-line only and heads-up Hold’em is check/fold only. No live accounts, multi-user sessions or deployment. Defer owner testing until full integrated verification.
