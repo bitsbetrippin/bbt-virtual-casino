@@ -14,6 +14,8 @@ document.body.append(cabinet)
 const table=get('#table'),actions=get('#actions'),message=get('#message')
 const symbols=['◆★♠☾7','♠☾†♦V','火金龍玉福','☾★▲♠W','₿Ξ◆⛏B','✦☄☾◉Ω']
 const launch=document.createElement('button')
+launch.id='resume'
+launch.textContent='Open practice'
 get('header').append(launch)
 get('footer span:first-child').textContent='ORBITAL / PRACTICE'
 get('footer span:last-child').textContent='Single player · Fictional bbtUSD · No cash value'
@@ -26,16 +28,36 @@ function button(text,fn,parent=actions){
  parent.append(b)
  return b
 }
+function setLaunch(active){
+ const target=stations.find(s=>s.id===active?.id)
+ launch.textContent=target?'Resume '+target.name:'Play Classic 777'
+}
+async function wallet(){
+ const res=await fetch(api,{headers})
+ if(!res.ok) throw Error('Practice unavailable')
+ return res.json()
+}
+// Keep unsubmitted holds local to this tab and exact round. They have no
+// authority over server cards, outcomes or settlement.
+const holdsKey='bbt.floor.holds'
+function readHolds(data){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(holdsKey))
+  if(data.cards&&saved?.round===data.round&&saved.step===data.step&&/^[01]{5}$/.test(saved.mask))
+   return Array.from(saved.mask,Number)
+ }catch{}
+ return [0,0,0,0,0]
+}
 function render(data){
  current=data.actions?data:null
  const {id,name,zone}=station
  get('#title').textContent=name
  get('#balance').textContent=money(data.available)
- launch.textContent=current?'Resume '+name:'Play Classic 777'
+ setLaunch(current)
  table.replaceChildren()
  actions.replaceChildren()
  message.textContent=data.text||'Choose a play'
- const held=[0,0,0,0,0]
+ const held=readHolds(data)
  let choices=['Deal'],rules=''
  if(zone==='Slots'){
   const icons=Array.from(symbols[stations.indexOf(station)])
@@ -63,8 +85,12 @@ function render(data){
   rules='Gross returns from royal flush down · '+(id==='10-1'?'250, four deuces 200, wild royal 25, five of a kind 15, straight flush 9, quads 5, full house 3, flush 2, straight 2, trips 1.':
   id==='11-0'?'250, 50, quads A/2–4/5–K 160/80/50, full house 10, flush 7, straight 5, trips 3, two pair 1, high pair J+ 1.':'250, 50, 25, 9, 6, 4, 3, 2, 1 for Jacks or better.')
   if(data.cards) data.cards.forEach((card,i)=>{
-   const b=button(card,()=>{held[i]^=1;b.setAttribute('aria-pressed',!!held[i])},table)
-   b.setAttribute('aria-pressed','false')
+   const b=button(card,()=>{
+    held[i]^=1
+    b.setAttribute('aria-pressed',!!held[i])
+    try{sessionStorage.setItem(holdsKey,JSON.stringify({round:data.round,step:data.step,mask:held.join('')}))}catch{}
+   },table)
+   b.setAttribute('aria-pressed',!!held[i])
   })
  }else if(id==='8-0'){
   choices=['Roll']
@@ -87,21 +113,30 @@ async function openStation(selected){
  table.replaceChildren()
  message.textContent='Opening table…'
  try{
-  let data=await (await fetch(api,{headers})).json()
+  let data=await wallet()
   const saved=localStorage.getItem(pending)
-  if(saved) data=await post(JSON.parse(saved))
+  if(saved){
+   const replay=await post(JSON.parse(saved))
+   // An earlier response may have been superseded in another tab.
+   data=await wallet()
+   if(!data.active&&replay.gross!==undefined) data={...replay,available:data.available}
+  }
   data=data.active?{...data.active,available:data.available}:data
   station=stations.find(s=>s.id===data.id)||selected
   render(data)
  }catch{message.textContent='Could not load the wallet. Return to the floor and reopen.'}
  finally{busy=false}
 }
+function clearPending(request){
+ const saved=localStorage.getItem(pending)
+ if(saved&&JSON.parse(saved).key===request.key) localStorage.removeItem(pending)
+}
 async function post(request){
  const res=await fetch(api,{method:'POST',headers:{...headers,'Idempotency-Key':request.key},body:JSON.stringify(request)})
- if(res.status===409||res.status===400) localStorage.removeItem(pending)
+ if(res.status===409||res.status===400) clearPending(request)
  if(!res.ok) throw Error()
  const data=await res.json()
- localStorage.removeItem(pending)
+ clearPending(request)
  return data
 }
 async function send(action){
@@ -119,6 +154,20 @@ async function send(action){
  finally{busy=false;cabinet.classList.remove('rolling')}
 }
 launch.onclick=()=>openStation(stations[0])
+async function refreshLaunch(){
+ if(busy||cabinet.open) return
+ try{
+  const data=await wallet()
+  if(busy||cabinet.open) return
+  if(localStorage.getItem(pending)) launch.textContent='Recover last play'
+  else setLaunch(data.active)
+ }catch{
+  if(!busy&&!cabinet.open) launch.textContent='Reconnect to practice'
+ }
+}
+refreshLaunch()
+window.addEventListener('focus',refreshLaunch)
+window.addEventListener('storage',event=>{if(event.key===pending) refreshLaunch()})
 export function enable(item,name){
  const entry=stations.find(s=>name===s.name||name===s.zone+' / '+s.name)
  if(entry){item.replaceChildren();button(name,()=>openStation(entry),item)}

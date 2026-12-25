@@ -1,17 +1,19 @@
 """Use only with a disposable local practice database."""
 import os, uuid
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     for width in (1440,390):
-        page = browser.new_page(viewport={'width':width,'height':820})
+        page = browser.new_page(viewport={'width':width,'height':820},
+                                is_mobile=width==390, has_touch=width==390)
         page.set_default_timeout(4500)
         page.goto('http://127.0.0.1:8787')
         def click(name):
             page.get_by_role('button',name=name,exact=True).click()
         def ready():
             page.wait_for_selector('#actions button')
+        expect(page.locator('#resume')).to_have_text('Play Classic 777')
         for i in range(18):
             if width==1440:
                 page.locator('#all').click()
@@ -26,13 +28,21 @@ with sync_playwright() as p:
             assert page.locator('#title').inner_text()==title
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
-            if i==15:
+            if i>=15:
+                cards=page.locator('#table button')
+                expect(cards).to_have_count(5)
+                expect(page.locator('#table [aria-pressed=true]')).to_have_count(0)
+                hand=cards.all_inner_texts()
+                cards.first.click()
+                cards.last.click()
+                credits=page.locator('#balance').inner_text()
                 page.reload()
-                page.locator('header button:last-child').click()
+                click('Resume '+title)
                 ready()
                 assert page.locator('#title').inner_text()==title
-            if i>=15:
-                page.locator('#table button').first.click()
+                assert cards.all_inner_texts()==hand
+                assert page.locator('#balance').inner_text()==credits
+                assert page.locator('#table [aria-pressed=true]').all_inner_texts()==[hand[0],hand[4]]
                 click('Draw')
                 ready()
             for _ in range(100):
@@ -43,6 +53,25 @@ with sync_playwright() as p:
             assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
             print(width,title,flush=True)
             click('Floor')
+            expect(page.locator('.cabinet')).not_to_be_visible()
+        # Simulate a lost response after the Worker already settled a spin.
+        click('Play Classic 777')
+        ready()
+        settled=[]
+        def disconnect(route):
+            response=route.fetch()
+            assert response.ok
+            settled.append(response.json())
+            route.abort()
+        page.route('**/api/practice',disconnect,times=1)
+        click('Spin')
+        expect(page.locator('#message')).to_contain_text('interrupted')
+        page.reload()
+        click('Recover last play')
+        ready()
+        assert page.locator('#balance').inner_text()==f"{settled[0]['available']/100:,.2f} bbtUSD"
+        assert page.evaluate("localStorage.getItem('bbt.floor.pending')") is None
+        print(width,'settled spin recovered',flush=True)
         page.close()
     browser.close()
     api=p.request.new_context(base_url='http://127.0.0.1:8787')

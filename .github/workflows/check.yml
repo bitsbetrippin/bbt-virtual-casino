@@ -16,13 +16,19 @@ jobs:
       - run: python3 race.py
       - run: npx --yes wrangler@4.59.2 deploy --env staging --dry-run
   browser:
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
           python -m http.server 8281 -b 127.0.0.1 -d public &
           python smoke.py
+      - name: Exercise all 18 practice stations on desktop and mobile
+        run: bash check-practice.sh
