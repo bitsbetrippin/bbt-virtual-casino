@@ -1,6 +1,6 @@
-# BBT Virtual Casino v0.2.0-alpha.3
+# BBT Virtual Casino v0.2.0-alpha.4
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for thirteen local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 19 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
 ## Design and handoff
 
@@ -15,7 +15,7 @@ Orbit is a navigation study. The artwork is original AI-generated concept art co
 
 Run `python3 race.py` to check separate writers and persistence. Apply all three numbered migrations in order to an empty test database. Never expose these writes directly to the browser. The ledger view derives available and reserved minor units from immutable records. Amount caps are provisional. A settled gross payout includes returned stake. A refund must equal the reservation. A duplicate insert aborts. The future authenticated service must compare the prior request and return its saved result on an identical retry, rejecting conflicting payloads.
 
-## v0.2.0-alpha.3 · Account activation
+## v0.2.0-alpha.4 · Account activation
 
 Branch `feat/player-activation` builds on `feat/wallet-journal` (PR #2). Migration 0003 creates profiles and credits 500,000 minor units once on verification. On upgrade it fills missing profiles and grants for already verified players, preserving existing grants and open wagers. Review verified rows before any future non-test migration. Do not issue an additional grant from application code.
 
@@ -27,4 +27,12 @@ Next test migrations and the helper on local D1, bind an established auth provid
 
 ## Alpha 3 · Local practice
 
-Use npm run practice as described in README. The separate practice.toml Worker runs Classic 777 for one synthetic player only. The regular Worker and staging have no practice routes. Four migrations applied locally. Tested activation, wallet persistence on reload, origin checks and replay on Wrangler local D1. All 125 outcomes are covered (96% theoretical gross return). The fourth migration adds a practice-only result table. Keep this entry point local. Next focus on verified registration, revocable sessions and authenticated profiles for a separate protected build. No production deployment or merge.
+Use npm run practice as described in README. The separate practice.toml Worker runs Classic 777 for one synthetic player only. The regular Worker and staging have no practice routes. Four migrations applied locally at alpha 3. Tested activation, wallet persistence on reload, origin checks and replay on Wrangler local D1. All 125 outcomes are covered (96% theoretical gross return). The fourth migration adds a practice-only result table. Keep this entry point local. Next focus on verified registration, revocable sessions and authenticated profiles for a separate protected build. No production deployment or merge.
+
+## Alpha 4 · Integrated practice floor
+
+The separate local Worker now covers all 18 station names through 12 pins and the directory. See README for reduced rules. Migration 0005 tracks actions and a single open round. The server stores hidden cards and atomically writes each step with its receipt or active state. Retry keys return the recorded result. The previous practice_spins table is retained for prior results. No changes to staging bindings.
+
+Run node --test, python3 race.py and practice_smoke.py against a disposable npm run practice instance. The browser suite uses a desktop directory and narrow floor pins, a reload during video poker, an origin rejection and a duplicate request. CI still tests the static preview separately.
+
+Continue without asking the owner for a partial playtest. Next add complete table controls and distinct game treatments, including split/double, broader roulette and dice bets, Hold’em betting and opponents, and distinct slot mechanics. Review paytables, reconnect and cross-tab recovery, complete the station artwork and navigation, then verify every game together. Verified identity, sessions and authenticated profiles remain open. No public deployment, merge or paid resources.
