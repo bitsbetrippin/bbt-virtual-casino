@@ -1,0 +1,16 @@
+CREATE TABLE players (
+ id TEXT PRIMARY KEY NOT NULL,
+ email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+ verified INTEGER NOT NULL DEFAULT 0 CHECK(verified IN (0,1))
+) STRICT;
+CREATE TABLE grants (
+ player_id TEXT PRIMARY KEY NOT NULL REFERENCES players(id),
+ amount INTEGER NOT NULL CHECK(amount=500000),
+ issued_at INTEGER NOT NULL DEFAULT(unixepoch())
+) STRICT;
+CREATE TRIGGER verify_grant BEFORE INSERT ON grants
+WHEN NOT EXISTS (SELECT 1 FROM players WHERE id=NEW.player_id AND verified=1)
+ OR EXISTS (SELECT 1 FROM grants WHERE player_id=NEW.player_id)
+BEGIN SELECT RAISE(ABORT,'ineligible grant'); END;
+CREATE TRIGGER freeze_update BEFORE UPDATE ON grants BEGIN SELECT RAISE(ABORT,'immutable'); END;
+CREATE TRIGGER freeze_delete BEFORE DELETE ON grants BEGIN SELECT RAISE(ABORT,'immutable'); END;
