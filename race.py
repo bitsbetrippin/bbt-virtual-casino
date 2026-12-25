@@ -11,10 +11,27 @@ with TemporaryDirectory() as directory:
     db.execute("PRAGMA foreign_keys=ON")
     for file in sorted(Path("migrations").glob("*.sql")):
         db.executescript(file.read_text())
-    db.execute("INSERT INTO players VALUES ('p','race@example.invalid',1)")
-    db.execute("INSERT INTO grants(player_id,amount) VALUES ('p',500000)")
+    db.execute("INSERT INTO players VALUES ('p','race@example.invalid',0)")
     db.commit()
     gate = Barrier(2)
+
+    def activate(_):
+        conn = sqlite3.connect(path, timeout=10)
+        try:
+            conn.execute("PRAGMA foreign_keys=ON")
+            gate.wait(timeout=10)
+            with conn:
+                return conn.execute("""UPDATE players SET verified=1
+                    WHERE id='p' AND email='race@example.invalid' AND verified=0
+                    RETURNING id""").fetchall()
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(activate, range(2))) == [[], [('p',)]]
+    assert db.execute("SELECT count(*) FROM player_profiles").fetchone() == (1,)
+    assert db.execute("SELECT amount FROM grants").fetchall() == [(500000,)]
+    print("Two verification attempts, one activation and one starting grant.")
 
     def reserve(key):
         conn = sqlite3.connect(path, timeout=10)
