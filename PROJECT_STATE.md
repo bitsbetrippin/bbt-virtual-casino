@@ -1,6 +1,12 @@
-# BBT Virtual Casino v0.2.0-alpha.13
+# BBT Virtual Casino v0.2.0-alpha.14
 
 ## Live release · December 26, 2026 Central time
+
+[BBT Video Poker](docs/VIDEO-POKER.md) is live at [Orbital Casino](https://casino.bitsbetrippin.io/). Open **All 21 stations** and choose Jacks or Better, Deuces Wild or Double Bonus Poker. Each uses the existing fictional bbtUSD wallet. Select a coin value and one to five credits before dealing.
+
+[PR #15](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/15) is stacked on #14. [Release 162d2f1](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/162d2f1f2a4776d808daa07cee3fcccce9ed6433) runs on Worker 535859a7. The first asset check saw two old files during rollout. All 44 matched on the full recheck. [Public CI](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52006685501) passed both viewport sizes. The [hosted run](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52007138860) checks each wallet debit, hold, reload, settlement, replay and logout. No schema changes. Drain variable-stake hands on a compatible Worker before restoring Alpha 13 with its assets. Preserve D1.
+
+## Prior release · Alpha 13
 
 [Twin Strike](docs/TWIN-STRIKE.md) is live on [Orbital Casino](https://casino.bitsbetrippin.io/). Sign in and choose **All 21 stations** to play **Department of War Chest** or **Earth’s Last Stand**. Both use the existing fictional bbtUSD wallet. Progress is separate per player, game and bet.
 
