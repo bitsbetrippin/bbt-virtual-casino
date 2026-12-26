@@ -19,3 +19,11 @@ Node passed 35 tests. Local HTTPS Chromium with virtual passkeys completed the 1
 First published the same build with play off. Verified the dedicated production database binding, two rate limiters, assets, exact custom domain, disabled workers.dev and preview URLs. Read back the production health endpoint before and after enabling play. The anonymous profile, wrong origin, local practice API, practice.toml and profile.js boundaries passed. The independent hosted run is pinned to the release commit.
 
 For rollback withdraw the Games link and roll back to the preceding play-disabled version of this same Worker. Verify /api/health reports play false, the game API is closed and the database binding is intact. Never roll back the data with the application. See [public player operations](PUBLIC-PLAYER.md).
+
+## Hosted gameplay · 2026-12-26 UTC
+
+[Hosted verification 51888298898](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51888298898) passed against the exact production revision above. Chromium used normal HTTPS validation and separate disposable virtual authenticators on desktop (1440) and mobile (390). Both contexts verified registration and assertion, one starting grant, stale-owner checks, profile editing, session revocation and reauthentication, open-hand recovery, idempotent retry and conflicting retry rejection. All 36 station passes settled. The browser also recovered a lost response and signed out on both widths.
+
+Independent post-run read-only D1 reconciliation confirmed one grant per synthetic account, all 18 distinct stations per account, 60 reservations with 60 terminal receipts, 92 actions with matching request records, no open hands, reserved balance or active sessions, no foreign-key violations and a clean quick check. The two balances each matched grant plus gross receipts minus stakes. Retain the journal. Do not log or commit browser credentials.
+
+The hosted gate for website PR 1 is satisfied. A proxied read before promotion already matched the draft Games HTML byte for byte. The apex deployment predated this release. Record source promotion separately from route visibility. Roll back by removing the card, disabling play and checking for new open hands before any compatible redeploy.
