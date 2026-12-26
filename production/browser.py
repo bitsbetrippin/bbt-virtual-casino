@@ -126,6 +126,58 @@ with sync_playwright() as p:
                 item=page.locator('li button').nth([0,1,2,0,1,2,0,0,0,0,0,0,0,0,1,0,1,0][i])
             title=item.inner_text().split(' / ')[-1]
             item.click()
+            if 8<=i<12:
+                def table_click(selector):
+                    with page.expect_response(lambda r:r.url.endswith('/api/game') and r.request.method=='POST') as sent:
+                        page.locator(selector).click()
+                    response=sent.value
+                    assert response.ok,response.status
+                    return response
+                def phase(hand):
+                    expect(page.locator('main')).to_have_attribute('data-phase',hand['phase'],timeout=14000)
+                click('Normal speed')
+                page.locator('[data-seat="0"]').click()
+                before=int(round(float(page.locator('#bank b').inner_text().replace(',',''))*100))
+                response=table_click('#go')
+                hand=response.json()
+                assert hand['id']==str(i-4)+'-0' and hand['stake']==5000
+                phase(hand)
+                if hand.get('actions'):
+                    assert hand['dealer'][1] is None
+                    page.reload()
+                    click('Resume '+title)
+                    phase(hand)
+                    click('Normal speed')
+                doubled=False
+                while hand.get('actions'):
+                    action='pass' if hand['phase']=='insurance' else 'stand'
+                    if action=='stand' and not doubled:
+                        page.locator('.actions [data-act=blind]').click()
+                        action='double'
+                        doubled=True
+                    response=table_click('.actions [data-act='+action+']')
+                    hand=response.json()
+                    phase(hand)
+                    if action=='double':
+                        assert hand['move']=='blindDouble' and hand['stake']==7500
+                        if hand.get('actions'):
+                            assert hand['available']==before-7500
+                            assert hand['groups'][0][0]['cards'][2] is None
+                        print(width,title,'blind double verified',flush=True)
+                assert hand['available']==before-hand['stake']+hand['gross']
+                expect(page.locator('#bank b')).to_have_text(format(hand['available']/100,',.2f'))
+                assert page.locator('main').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+                if i==11: expect(page.locator('#shoestr')).to_contain_text('52 / 52')
+                click('Results')
+                expect(page.locator('#inside')).to_contain_text('Seat 3')
+                click('Close')
+                req=response.request
+                assert play(req.post_data_json,req.headers['idempotency-key']).json()==hand
+                assert wallet()=={'active':None,'available':hand['available']}
+                print(width,title,'two seats settled',flush=True)
+                click('Floor')
+                expect(page.locator('#resume')).to_have_text('Play Classic 777',timeout=14000)
+                continue
             ready()
             if i==0:
                 expect(page.locator('.classic')).to_have_attribute('aria-label','BBT Classic 777')

@@ -13,7 +13,7 @@ cleanup() {
   rm -rf -- "$work"
 }
 trap cleanup EXIT
-cp -R public migrations package.json practice.toml practice.js rounds.js local-profile.js activation.js worker.js games.js twin.js practice_smoke.py "$work/"
+cp -R public migrations package.json practice.toml practice.js rounds.js local-profile.js activation.js worker.js games.js blackjack.js twin.js practice_smoke.py "$work/"
 cd "$work"
 export CI=true WRANGLER_SEND_METRICS=false
 setsid npm run practice </dev/null >practice.log 2>&1 &
