@@ -1,8 +1,14 @@
-# BBT Virtual Casino v0.2.0-alpha.11
+# BBT Virtual Casino v0.2.0-alpha.12
 
 ## Live release · December 25, 2026 Central time
 
-[BBT Classic 777](docs/CLASSIC-777.md) is live on [Orbital Casino](https://casino.bitsbetrippin.io/) from [464de2c](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb). [PR #12](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/12) is stacked on #11. Choose **Play Classic 777** after signing in. Adjust the bet per line and active lines or open the paytable to see paths. The other 17 stations retain their existing rules.
+[BBT Cloverforge](docs/CLOVERFORGE.md) is the 19th station at [Orbital Casino](https://casino.bitsbetrippin.io/). Choose **Play Cloverforge** after signing in. The game adds the 88-credit bet, expanding reels, ingot and rune picks, clover wilds and a persistent coin pot. All awards stay in the fictional-credit ledger. The other 18 games and existing Games link are intact.
+
+[PR #13](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/13) is stacked on #12. [Release 6f73acb](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/6f73acb9b86ef2f785a8b3b5f3fb94e6764c6006) and 22 allowed assets run on Worker version `cdd95f67`. No migrations. [Hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902471538) passed on desktop and mobile with isolated accounts. Measured Cloverforge spin callbacks averaged 60.0 and 60.0 fps respectively. See [the release record](docs/CLOVERFORGE.md) for isolated UHD timing and rollback. Finish open bonus rounds on a compatible Worker before restoring Alpha 11. Preserve D1.
+
+## Prior release · Alpha 11
+
+[BBT Classic 777](docs/CLASSIC-777.md) shipped on [Orbital Casino](https://casino.bitsbetrippin.io/) from [464de2c](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb). [PR #12](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/12) is stacked on #11. Choose **Play Classic 777** after signing in. Adjust the bet per line and active lines or open the paytable to see paths. The other 17 stations retain their existing rules.
 
 The Worker and 16 public assets shipped together after push and PR checks. See [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51895283101) for release evidence and the [game notes](docs/CLASSIC-777.md) for the precise return, test results and rollback. There is no D1 change. Restore the preceding Alpha Ten application and assets together if needed. Keep the wallet journal intact.
 

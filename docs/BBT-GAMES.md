@@ -4,7 +4,7 @@
 
 [BBT Games](https://bitsbetrippin.io/games.html) resolves to /games. Choose **Open Casino** to open [Orbital Casino](https://casino.bitsbetrippin.io/) in the same tab. **← BBT Games** takes the player back. Neither direction passes a player, wallet, credential or return query. The two sites keep separate storage. The website can withdraw the card independently.
 
-For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deployment, hosted evidence and rollback, see [Classic 777](CLASSIC-777.md) and the [Alpha Ten release checks](ALPHA10-RELEASE.md).
+For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deployment, hosted evidence and rollback, see [Cloverforge](CLOVERFORGE.md), [Classic 777](CLASSIC-777.md) and the [Alpha Ten release checks](ALPHA10-RELEASE.md).
 
 ## Runtime boundaries
 
@@ -13,7 +13,7 @@ For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deploy
 | npm start | Browse the orbital floor | Static assets only |
 | npm run practice | Play, create local players, resume hands | Loopback Worker and local D1 |
 | wrangler.toml staging | Access-gated static floor and health endpoint with play disabled | No player binding |
-| production/entry.js | Public game service at the dedicated casino origin | Verified passkeys, session cookies, isolated D1 and 18 playable stations |
+| production/entry.js | Public game service at the dedicated casino origin | Verified passkeys, session cookies, isolated D1 and 19 playable stations |
 
 Keep practice.toml local. The browser imports floor.js only on http://127.0.0.1:8787. The practice Worker checks the host, origin on writes and practice header. Do not remove those checks or expose Wrangler dev through a tunnel to enable web play.
 
@@ -29,7 +29,7 @@ Practice names are display labels, not unique login names. local-profile.js gene
 
 ## Game path
 
-- public/app.js and public/stations.js map 12 pins to 18 stations. public/floor.js drives controls. public/results.js animates visible cards, dice, roulette outcomes and reel stops. Profile or operating-system reduced motion suppresses animation.
+- public/app.js and public/stations.js map 12 pins to 19 stations. public/floor.js drives controls. public/results.js animates visible cards, dice, roulette outcomes and reel stops. Profile or operating-system reduced motion suppresses animation.
 - practice.js resolves the principal from the session. X-Player must match it and cannot select another wallet. Game actions carry the expected round, step and retry key. Replays are scoped to the reservation owner.
 - games.js determines the outcome. Local D1 batches record the reservation, action and either updated hand or settlement. Only visible state is returned. Never serve game state tables or private Worker source as static assets.
 - Run `npm ci --ignore-scripts`, `npm test`, `python3 race.py` and `bash check-practice.sh`. The isolated browser suite includes the guest path, local registration, invalid login, player recovery, profile editing and visible result tiles. Use synthetic data only.
@@ -62,7 +62,7 @@ Choose **Deal** for the earlier calling opponent or **Challenge** to play agains
 
 Against a check, check or bet one credit. Against a bet, call one, fold, or raise to two total for that street. The opponent calls raises. A raise reserves two credits atomically with a single retry key and a server-generated suffix. The player can commit up to nine credits including the ante. A fold loses the committed credits. If the opponent folds, the unmatched bet is never deducted. The opponent is simulated, with no shared player pot.
 
-The original generated illustration atlas in public/cabinets.webp contains two columns and six rows. Classic 777 has a dedicated animated cabinet. The 12 original panels cover six slots, both wheels, blackjack, craps, poker and baccarat. Blackjack tables share one panel and the poker variants share one. The art is decorative. Visible results and wallet values still come from Worker responses.
+The original generated illustration atlas in public/cabinets.webp contains two columns and six rows. Classic 777 and Cloverforge each have a dedicated animated cabinet. The first slot bank and **Play Cloverforge** on the floor open the portrait game. The 12 original panels cover six slots, both wheels, blackjack, craps, poker and baccarat. Blackjack tables share one panel and the poker variants share one. The art is decorative. Visible results and wallet values still come from Worker responses.
 
 ## Private staging preview
 

@@ -94,8 +94,27 @@ Run `node tests/build-forge.mjs` to build a disposable offline demo and `python 
 
 [Release 6f73acb](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/6f73acb9b86ef2f785a8b3b5f3fb94e6764c6006) ships 22 allowlisted static assets and the Worker together. The Worker bundle SHA-256 is `7572fc2377e6e628aa2fbee6b551860f10aee0fb3850c9444277669a093348fc`. Cloudflare version `cdd95f67` serves [the casino](https://casino.bitsbetrippin.io/) at 100%. Production settings and the existing D1 binding were checked before rollout. No migration or new database was needed.
 
-CI passed on the release commit ([Foundation PR](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902035447), [Public player PR](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902035452), [Foundation push](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902030691), [Public player push](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902030813)). Isolated Chromium covered 35 stake and top-tier combinations, 320–2160 pixel widths, a 2160 × 3840 portrait viewport, all nine offline tour paths, motion preferences and the paid path on desktop and mobile. The practice test interrupted the opening response and recovered it. The public tests exercise normal authenticated play. The offline selector cannot control a hosted result.
+CI passed on the release commit ([Foundation PR](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902035447), [Public player PR](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902035452), [Foundation push](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902030691), [Public player push](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902030813)). Isolated Chromium covered 35 stake and top-tier combinations, 320–2160 pixel widths, a 2160 × 3840 portrait viewport, all nine offline tour paths, motion preferences and the paid path on desktop and mobile. The practice test interrupted the opening response and recovered it. The public tests exercise normal authenticated play. [The additional regression suite](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902471525) passed all 47 Node tests, including two concurrent requests to the same pot. [Motion and isolated sign-in checks](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902471548) also passed. The offline selector cannot control a hosted result.
 
 The preceding Alpha 11 application and assets were verified before deployment. To roll back, first pause new plays, reconcile existing rounds and finish active Cloverforge series on the compatible build. Alpha 11 does not understand their private state. Restore version `362731f7` ([source](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb)) with its assets, verify the release and sign-in, then resume play. Preserve all balances, actions, reservations and receipts. No database restoration or deletion.
 
-The pinned hosted test runs separately after rollout.
+## Milestone 4 · Hosted release evidence
+
+[The pinned production run](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902471538) checked the actual TLS origin and release SHA with new synthetic passkeys at 1440 × 860 and 390 × 860. Each account registered once, edited its profile, signed out, checked revocation, signed back in, resumed a hand and completed every station. The test covered duplicate and conflicting requests, a lost Classic response, a Cloverforge spin at 8.80, a pot read-back, the paid meter, the balance and final logout. The hosted test did not force any rare awards. Those paths were exercised in isolated tests.
+
+### Animation timing
+
+| Environment | Resolution | Average callbacks per second | Longest interval (ms) |
+| --- | --- | ---: | ---: |
+| Isolated HTTPS, release push | 1440 × 860 | 60.0 | 16.8 |
+| Isolated HTTPS, release push | 390 × 860 | 60.0 | 16.8 |
+| Offline, release push | 2160 × 3840 | 34.9 / 41.8 | 316.7 / 150.0 |
+| Offline, release PR | 2160 × 3840 | 30.3 / 38.0 | 300.0 / 133.3 |
+| Hosted | 1440 × 860 | 60.0 | 16.8 |
+| Hosted | 390 × 860 | 60.0 | 16.8 |
+
+These are spin-loop requestAnimationFrame measurements in headless Chromium. Mobile uses touch emulation. The full portrait tests include all display elements. The first spin on a newly sized UHD display had a visible stall on the test machines. Physical 4K at a sustained 60 fps remains unverified. Check the end of the offline paytable for frame timing on a target display. The cabinet uses high-resolution resting symbols, pre-drawn strips capped at 224 pixels per moving column, and separately composited moving scenery.
+
+The production read-back saw 2 Cloverforge reservations, 2 matching opening actions and 2 terminal receipts. The amount and pot check found zero discrepancies. All 15 database triggers remained present, the SQLite check returned ok, and the foreign key check returned zero errors. The database schema was unchanged.
+
+[BBT Games](https://bitsbetrippin.io/games.html) → [casino](https://casino.bitsbetrippin.io/) → Games and Block Runner score advancement passed on both layouts. The website still advertises 18 stations. The floor and sign-in list 19. The website release is separate. Keep the rollback procedure above with the application version.
