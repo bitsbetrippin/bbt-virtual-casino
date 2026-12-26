@@ -1,19 +1,19 @@
-name: Hosted Video Poker verification
+name: Hosted Blackjack verification
 on:
   push:
-    branches: [feat/bbt-video-poker]
+    branches: [feat/bbt-blackjack]
     paths: ['.github/workflows/hosted.yml']
 permissions:
   contents: read
 jobs:
   external:
-    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Video Poker wallets and settlement on 162d2f1' && github.run_attempt == '1'
+    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Blackjack wallets and settlement on 4b9b206' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 162d2f1f2a4776d808daa07cee3fcccce9ed6433
+          ref: 4b9b2069238b8416dc82778aa69e79d57ddcdec8
           persist-credentials: false
       - name: Install isolated browser
         run: |
@@ -21,7 +21,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify real HTTPS origin with two disposable passkeys
         env:
-          VERIFY_RELEASE: 162d2f1f2a4776d808daa07cee3fcccce9ed6433
+          VERIFY_RELEASE: 4b9b2069238b8416dc82778aa69e79d57ddcdec8
         run: python production/browser.py
       - name: Verify the live BBT Games round trip and Block Runner
         run: |
