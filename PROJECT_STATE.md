@@ -1,4 +1,4 @@
-# BBT Virtual Casino v0.2.0-alpha.6
+# BBT Virtual Casino v0.2.0-alpha.7
 
 Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 23 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
@@ -50,3 +50,7 @@ Coverage is one play path per station, not every control or rule. Next expand th
 New rounds use floor-v2. Six distinct slot paytables return 120 credits per 125 equiprobable stops. Roulette adds outside bets and combinations on 1–36. Craps adds don’t pass and field. A blackjack double draws exactly once, with a second one-credit reservation and both receipts in the same local D1 batch. An action replay returns the stored response. Existing pass-line rounds remain compatible.
 
 Run node --test, python3 race.py and bash check-practice.sh. Browser coverage now includes roulette corners and field. The API suite retries a settled double, rejects a stale second key and checks the wallet. Continue with split hands, Hold’em betting, multi-tab tests, visuals and authenticated profiles. Keep the build local, with no owner playtest until integrated verification.
+
+## Alpha 7 · Local profiles and animated results
+
+See [the integration guide](docs/BBT-GAMES.md). Local registration uses generated keys, synthetic identities and revocable sessions. Guest remains available. Profile wallets, request replay and open hands are scoped by player. The results layer decorates visible outcomes and honors reduced motion. Website PR 1 proposes a same-tab link to casino.bitsbetrippin.io. Hold that draft until the destination is verified. No live DNS, hosted identity or production release in this change. Remaining gameplay includes splitting, Hold’em betting and individual cabinet art.

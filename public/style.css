@@ -28,3 +28,12 @@ li button{width:100%;text-align:left}
 .reels b{color:var(--accent,#ffdf86);border-color:var(--accent,#487393)}
 #actions select{max-width:100%;flex:1 1 42%;font-size:14px}
 #actions select[aria-label=Selection]{flex-basis:100%}
+header a{color:#96e5f0;text-decoration:none;font-weight:600}
+.profile label{display:block;margin:16px 0}
+.profile input:not([type=checkbox]){display:block;width:100%;padding:12px;margin:8px 0;background:#050f1e;color:white;border:1px solid #5c9da8;border-radius:10px;font:16px system-ui}
+.profile hr{border:0;border-top:1px solid #315067;margin:22px 0}
+.piece{display:grid;place-items:center;min-width:42px;height:58px;border-radius:7px;background:linear-gradient(135deg,#fff,#cadaed);color:#102037;font:bold 20px system-ui;box-shadow:0 4px 9px #0016}
+.piece.ruby{color:#be1636}.piece.die{font-size:46px;width:58px}
+.piece.pocket{width:74px;height:74px;border-radius:50%;background:#161923;color:white;border:4px double #ffcf85;font-size:26px}
+.pocket.Red{background:#a61637}.pocket.Green{background:#087156}
+.quiet *,.quiet *::after{animation:none!important}

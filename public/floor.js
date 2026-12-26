@@ -1,8 +1,12 @@
+import {mountProfile} from './profile.js'
+import {reveal} from './results.js'
 import {slots,wheel} from './practice-rules.js'
 import {stations} from './stations.js'
 const get=s=>document.querySelector(s)
 const api='/api/practice',headers={'X-Practice':'1'}
-const pending='bbt.floor.pending'
+const owner=await mountProfile()
+headers['X-Player']=owner
+const pending='bbt.floor.pending'+(owner==='demo'?'':'.'+owner)
 const money=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2})+' bbtUSD'
 const cabinet=document.createElement('dialog')
 cabinet.className='cabinet'
@@ -40,7 +44,7 @@ async function wallet(){
 }
 // Keep unsubmitted holds local to this tab and exact round. They have no
 // authority over server cards, outcomes or settlement.
-const holdsKey='bbt.floor.holds'
+const holdsKey='bbt.floor.holds.'+owner
 function readHolds(data){
  try{
   const saved=JSON.parse(sessionStorage.getItem(holdsKey))
@@ -116,6 +120,7 @@ function render(data){
   rules='Eight decks · Player pays 1:1, Banker 0.95:1, Tie 8:1. Ties push side bets.'
  }else rules='Heads-up checkdown · Fixed stake. Opponent always checks. Check through the river or fold. Best five cards win.'
  get('#rules').textContent=rules
+ reveal(table,station,data)
  if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?'Push':data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
  for(const option of data.actions||choices) if(option!=='Double down'||data.available>=100) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}

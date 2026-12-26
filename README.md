@@ -1,9 +1,9 @@
 # BBT Virtual Casino
-BBT Casino
+[BBT Games integration, account setup and release guide](docs/BBT-GAMES.md)
 
 ![Orbital floor](public/floor.webp)
 
-**v0.2.0-alpha.6** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
+**v0.2.0-alpha.7** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
 
 Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a glowing marker or use the full directory. Run `npm test` with Node 24. See [project state](PROJECT_STATE.md) for scope and next steps.
 
@@ -11,9 +11,9 @@ Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a
 
 With Node 24 and npm installed, extract the branch ZIP, open a terminal in the directory containing package.json and run `npm run practice`. Accept the local migrations when prompted. Open http://127.0.0.1:8787 and select a floor marker or **All 18 stations**. Use this exact address. Stop with Ctrl+C. Restart from the same folder to keep the wallet.
 
-This separate local entry point uses a single synthetic player shared by tabs and 5,000 fictional bbtUSD. Each base play costs 1 credit. Doubling adds 1 credit. Opening any station resumes an unfinished round. Choose Floor to return to the map. No cash, accounts, transfers or prizes. No Cloudflare login needed. The first run downloads Wrangler. Do not expose the server to the network or deploy practice.toml. The regular preview remains offline.
+Play as Guest or select **Join / Sign in** to create a local profile. Save your one-time display of the private key. Each new player starts with 5,000 fictional bbtUSD. Each base play costs 1 credit. Doubling adds 1 credit. Opening any station resumes an unfinished round. Choose Floor to return to the map. No cash, transfers or prizes. Profiles are local only. No Cloudflare login needed. The first run downloads Wrangler. Do not expose the server to the network or deploy practice.toml. The regular preview remains offline.
 
-The header offers **Resume** for an open hand or **Recover last play** for an interrupted request. Video poker holds survive a reload in the same tab. Other tabs share the practice wallet but do not share unsubmitted holds.
+The header offers **Resume** for an open hand or **Recover last play** for an interrupted request. Video poker holds survive a reload in the same tab. Other tabs share the current browser session but do not share unsubmitted holds.
 
 ### Automated practice checks
 
