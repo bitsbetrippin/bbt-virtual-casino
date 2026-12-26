@@ -43,7 +43,14 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           sleep 1
-          python production/browser.py
+          CABINET_REVIEW=true python production/browser.py
+      - name: Inspect isolated cabinet rendering
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-classic-777'
+        run: |
+          for w in 1440 390; do
+            img="production/dist/review-$w.jpg"
+            if [ -f "$img" ]; then base64 -w 3000 "$img" | sed "s/^/CABINET_$w /"; fi
+          done
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
