@@ -72,13 +72,20 @@ const points=hand=>hand.reduce((s,c)=>s+(rank(c)===14?1:rank(c)>=10?0:rank(c)),0
 export function bankerDraw(b,t){
  return t===undefined?b<=5:b<=2||b===3&&t!==8||b===4&&t>=2&&t<=7||b===5&&t>=4&&t<=7||b===6&&(t===6||t===7)
 }
-export function advance(state,action){
+import {evaluate,validBet} from './public/classic-math.js'
+export function advance(state,action,bet={}){
  const {id}=state
  const station=stations.find(s=>s.id===id)
  if(!station) return null
  const start=!state.step
  const done=(text,gross,extra={})=>({text,gross,...extra})
  const wait=(text,actions,extra={})=>({text,actions,...extra})
+ // A v4 tab without a line selector keeps its displayed single-credit
+ // contract until reload. Never silently default a partial or invalid bet.
+ if(bet.lines!==undefined||bet.unit!==undefined){
+  if(id!=='0-0'||action!=='Spin'||!start||!validBet(bet.lines,bet.unit)) return null
+  return evaluate([random(25),random(25),random(25)],bet.lines,bet.unit)
+ }
  if(station.zone==='Slots'&&action==='Spin'){
   const spin=result(random(125),id)
   return done(new Set(spin.reels).size===1?'Triple':spin.gross?'Paying pair':'No payout',spin.gross,spin)

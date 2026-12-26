@@ -4,7 +4,7 @@
 
 [BBT Games](https://bitsbetrippin.io/games.html) resolves to /games. Choose **Open Casino** to open [Orbital Casino](https://casino.bitsbetrippin.io/) in the same tab. **← BBT Games** takes the player back. Neither direction passes a player, wallet, credential or return query. The two sites keep separate storage. The website can withdraw the card independently.
 
-For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deployment, hosted evidence and rollback, see [Alpha Ten release checks](ALPHA10-RELEASE.md).
+For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deployment, hosted evidence and rollback, see [Classic 777](CLASSIC-777.md) and the [Alpha Ten release checks](ALPHA10-RELEASE.md).
 
 ## Runtime boundaries
 
@@ -62,7 +62,7 @@ Choose **Deal** for the earlier calling opponent or **Challenge** to play agains
 
 Against a check, check or bet one credit. Against a bet, call one, fold, or raise to two total for that street. The opponent calls raises. A raise reserves two credits atomically with a single retry key and a server-generated suffix. The player can commit up to nine credits including the ante. A fold loses the committed credits. If the opponent folds, the unmatched bet is never deducted. The opponent is simulated, with no shared player pot.
 
-The original generated illustration atlas in public/cabinets.webp contains two columns and six rows. The six slot games, both wheels, blackjack, craps, poker and baccarat use 12 panels. Blackjack tables share one panel and the poker variants share one. The art is decorative. Visible results and wallet values still come from Worker responses.
+The original generated illustration atlas in public/cabinets.webp contains two columns and six rows. Classic 777 has a dedicated animated cabinet. The 12 original panels cover six slots, both wheels, blackjack, craps, poker and baccarat. Blackjack tables share one panel and the poker variants share one. The art is decorative. Visible results and wallet values still come from Worker responses.
 
 ## Private staging preview
 

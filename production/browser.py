@@ -24,7 +24,7 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role('button',name=name,exact=True).click()
         def ready():
-            page.wait_for_selector('#actions button')
+            page.wait_for_selector('.cabinet[open] #actions button, .classic[open] .c7-go:enabled',timeout=14000)
         def api(path, body=None, extra=None):
             headers={'X-Casino':'1','Origin':origin,**(extra or {})}
             if body is None: return context.request.get(origin+'/api/'+path,headers=headers)
@@ -72,6 +72,7 @@ with sync_playwright() as p:
         assert api('game',extra={'X-Player':owners[0] if len(owners)>1 else 'unrelated'}).status==409
         assert api('game/profile',{'op':'save','owner':'unrelated','name':'Other'}).status==409
         click('Release Test')
+        page.locator('#reduce').uncheck()
         page.locator('#alias').fill('Release Verified')
         click('Save profile')
         expect(page.locator('#player')).to_have_text('Release Verified')
@@ -101,11 +102,12 @@ with sync_playwright() as p:
         assert wallet()['active'] is None
         click('Floor')
         key=str(uuid.uuid4())
-        request={'id':'0-0','step':0,'action':'Spin'}
+        request={'id':'0-0','step':0,'action':'Spin','lines':4,'unit':25}
         before=wallet()['available']
         first=play(request,key).json()
         assert first['available']==before-100+first['gross']
         assert first==play(request,key).json()
+        assert play({**request,'lines':3},key).status==409
         assert play({**request,'id':'0-1'},key).status==409
         assert wallet()['available']==first['available']
         print(width,'sign-out revoked, signed back in, open hand restored, retries reconciled',flush=True)
@@ -125,11 +127,33 @@ with sync_playwright() as p:
             title=item.inner_text().split(' / ')[-1]
             item.click()
             ready()
-            assert page.locator('#title').inner_text()==title
+            if i==0:
+                expect(page.locator('.classic')).to_have_attribute('aria-label','BBT Classic 777')
+                expect(page.locator('.c7-drums canvas')).to_have_count(3)
+                assert page.locator('.classic').evaluate('el=>el.scrollWidth<=el.clientWidth')
+                click('Increase lines')
+                click('Decrease bet')
+                expect(page.locator('[data-stake]')).to_have_text('1.50')
+                click('Paytable')
+                expect(page.locator('.c7-map button')).to_have_count(27)
+                click('Play lines 1 to 27')
+                page.get_by_label('Bet per line',exact=True).select_option(label="5.00")
+                expect(page.locator('[data-stake]')).to_have_text('135.00')
+            else:
+                assert page.locator('#title').inner_text()==title
             balance=wallet()['available']
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
             if i==0:
+                digits=page.locator('.classic').get_attribute('data-fps')
+                print(width,'Classic 777 animation',page.locator('.c7-drums > div').first.get_attribute('data-engine'),
+                      'fps',digits,'max frame interval',page.locator('.classic').get_attribute('data-max-gap'),flush=True)
+                assert digits and float(digits)>0
+                expect(page.locator('[data-status]')).to_contain_text('Net')
+                assert last[0]['stake']==13500 and last[0]['unit']==500 and last[0]['lines']==27
+                assert len(last[0]['stops'])==3
+                expect(page.locator('[data-credit]')).to_have_text(f"{last[0]['available']/100:,.2f}")
+                expect(page.locator('[data-paid]')).to_have_text(f"{last[0]['gross']/100:,.2f}")
                 assert page.evaluate('''async()=>{const a=new Image();a.src="cabinets.webp";await a.decode();return a.naturalWidth===1024}''')
             if i in (6,7):
                 balance=wallet()['available']
@@ -166,7 +190,7 @@ with sync_playwright() as p:
                 click('Draw')
                 ready()
             for _ in range(100):
-                if any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
+                if i==0 or any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
                 click('Stand' if i<12 else 'Roll' if i==12 else 'Check')
                 ready()
             else: raise AssertionError(title)
@@ -184,7 +208,7 @@ with sync_playwright() as p:
                     click('Raise 2' if 'Raise 2' in opts else 'Check')
                     ready()
                 expect(page.locator('#message')).to_contain_text('Showdown')
-            assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
+            assert page.locator('.classic' if i==0 else '.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
             assert last[0] and 'gross' in last[0]
             assert last[0]['available'] == balance - last[0].get('stake',100) + last[0]['gross']
             assert wallet()['active'] is None and wallet()['available']==last[0]['available']
@@ -203,11 +227,12 @@ with sync_playwright() as p:
             route.abort()
         page.route('**/api/game',disconnect,times=1)
         click('Spin')
-        expect(page.locator('#message')).to_contain_text('interrupted')
+        expect(page.locator('[data-status]')).to_contain_text('interrupted')
         page.reload()
         click('Recover last play')
         ready()
-        assert page.locator('#balance').inner_text()==f"{settled[0]['available']/100:,.2f} bbtUSD"
+        assert page.locator('[data-credit]').inner_text()==f"{settled[0]['available']/100:,.2f}"
+        assert page.locator('[data-paid]').inner_text()==f"{settled[0]['gross']/100:,.2f}"
         assert page.evaluate("key=>localStorage.getItem('bbt.floor.pending.'+key)",owner) is None
         print(width,'settled spin recovered',flush=True)
         click('Floor')

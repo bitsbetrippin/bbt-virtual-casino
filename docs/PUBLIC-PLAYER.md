@@ -1,4 +1,4 @@
-# Alpha Ten public player
+# Public player
 
 ## First production deployment
 
@@ -34,10 +34,10 @@ is rejected. The server checks replay payloads before returning receipts.
 Run `npm ci --ignore-scripts`, `npm ci --prefix production --ignore-scripts`,
 `node --test` and `python3 race.py` with Node 24. The Public player workflow
 runs a full Chromium test over isolated localhost HTTPS and SQLite. The
-separate Hosted Alpha Ten verification uses the deployed revision, normal
+separate hosted verification uses the deployed revision, normal
 certificate validation, new synthetic passkeys and real D1 records. It
 will not run on a pull request or a normal push. Never delete ledger
-rows or log test session cookies. [Hosted verification](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51888298898)
+rows or log test session cookies. [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51895283101)
 passed and the website card is live. See the [integration guide](BBT-GAMES.md).
 
 To stop writes set the private public-play flag to false on the same
