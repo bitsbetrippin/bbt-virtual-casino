@@ -130,10 +130,10 @@ with sync_playwright() as p:
             if i==0:
                 expect(page.locator('.classic')).to_have_attribute('aria-label','BBT Classic 777')
                 expect(page.locator('.c7-drums canvas')).to_have_count(3)
-                assert page.locator('.classic').evaluate('el=>el.scrollWidth<=el.clientWidth')
                 if not live and os.getenv('CABINET_REVIEW'):
                     page.evaluate('''async()=>{const a=new Image();a.src="club-777.jpg";await a.decode()}''')
                     page.screenshot(path=f"production/dist/review-{width}.jpg",quality=84)
+                assert page.locator('.classic').evaluate('el=>el.scrollWidth<=el.clientWidth')
                 click('Increase lines')
                 click('Decrease bet')
                 expect(page.locator('[data-stake]')).to_have_text('1.50')

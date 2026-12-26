@@ -4,6 +4,7 @@ import {stats} from './classic-audit.js'
 import {paths,strips,evaluate,award,symbolAt,validBet} from './public/classic-math.js'
 import {schema} from './production/schema.js'
 import {rounds} from './rounds.js'
+import {motion} from './public/classic-reels.js'
 
 test('all line prefixes have exact 96% return and one triple seven per path',()=>{
  assert.equal(new Set(paths.map(p=>p.join(''))).size,27)
@@ -62,4 +63,31 @@ for(const bind of [true,false]) test('one debit and one settlement, immutable re
  assert.equal((await post({lines:1,unit:25},crypto.randomUUID(),'q')).status,200)
  assert.equal(db.prepare("SELECT count(*) AS n FROM receipts").get().n,2)
  db.close()
+})
+test('each motor lands on the requested sector after wraparound or a late receipt',()=>{
+ for(const ready of [0.1,3.2]){
+  const arrival=[]
+  for(let r=0;r<3;r++)for(let old=0;old<25;old++)for(let target=0;target<25;target++){
+   let previous=old,finished=false
+   for(let frame=0;frame<=360;frame++){
+    const t=frame/60
+    const [value,speed,end]=motion(old,t<ready?undefined:target,r,t,t<ready?Infinity:ready)
+    assert.ok(Number.isFinite(value)&&speed>=0)
+    const delta=(previous-value+50)%25
+    // Allow the final damped recoil, never a jump to the next cell.
+    assert.ok(delta<1.1||delta>24.95)
+    if(end){
+     assert.equal(value,target)
+     assert.equal(speed,0)
+     assert.ok(t>ready)
+     if(r>0)assert.ok(t>arrival[r-1])
+     arrival[r]=t
+     finished=true
+     break
+    }
+    previous=value
+   }
+   assert.ok(finished)
+  }
+ }
 })
