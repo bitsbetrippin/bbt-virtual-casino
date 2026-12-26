@@ -1,10 +1,12 @@
 # BBT Virtual Casino v0.2.0-alpha.13
 
-## Release candidate · December 26, 2026 Central time
+## Live release · December 26, 2026 Central time
 
-[Twin Strike](docs/TWIN-STRIKE.md) adds two wallet-backed games on top of PR #13. Local wallet and cabinet checks passed. CI and hosted verification pending. No schema change. See the game notes before rollback.
+[Twin Strike](docs/TWIN-STRIKE.md) is live on [Orbital Casino](https://casino.bitsbetrippin.io/). Sign in and choose **All 21 stations** to play **Department of War Chest** or **Earth’s Last Stand**. Both use the existing fictional bbtUSD wallet. Progress is separate per player, game and bet.
 
-## Live release · December 25, 2026 Central time
+[PR #14](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/14) is stacked on #13. [Build eb8d8b9](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/eb8d8b9e716639060c976cde6dd206e5efdaac42) runs on Worker 91a66c4a with 40 verified files. No migrations. The [public CI run](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52002870641) passed. See [hosted verification](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52003439292) for production results and the PR for current practice checks. Drain Twin choices before restoring Alpha 12 and preserve D1.
+
+## Prior release · Alpha 12
 
 [BBT Cloverforge](docs/CLOVERFORGE.md) is the 19th station at [Orbital Casino](https://casino.bitsbetrippin.io/). Choose **Play Cloverforge** after signing in. The game adds the 88-credit bet, expanding reels, ingot and rune picks, clover wilds and a persistent coin pot. All awards stay in the fictional-credit ledger. The other 18 games and existing Games link are intact.
 

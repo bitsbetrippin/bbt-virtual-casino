@@ -27,3 +27,5 @@ The public browser job on eb8d8b9 passed passkey creation, login, both viewports
 ### Cloudflare activation
 
 Worker 91a66c4a now serves eb8d8b9 at 100% on casino.bitsbetrippin.io with 40 files. The live health route returned Alpha 13 and the downloaded cabinet script matched the release. Production bindings were verified against Alpha 12. D1 unchanged. Run the release-pinned hosted browser verification next. For rollback follow the drain procedure above.
+
+All 40 public files matched byte for byte over HTTPS. The first practice CI sandbox failed to bundle because its copy command omitted twin.js. Include it only in the disposable fixture alongside the other server modules. The public Worker and its rollback remain unchanged. The local Wrangler process encountered a network-interface error, so the corrected sandbox runs on GitHub.
