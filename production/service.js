@@ -112,13 +112,29 @@ async function authenticate(req, db, webauthn, input, origin, path) {
 const assets = new Set(['/','/index.html','/app.js','/stations.js','/floor.js','/player.js',
   '/practice-rules.js','/results.js','/style.css','/floor.webp','/cabinets.webp',
   '/classic-math.js','/classic-art.js','/classic-reels.js','/classic.js','/classic.css','/club-777.jpg',
-  '/forge.js','/forge-art.js','/forge-rules.js','/forge.css','/forge-tiles.jpg','/forge-vale.jpg'])
+  '/forge.js','/forge-art.js','/forge-rules.js','/forge.css','/forge-tiles.jpg','/forge-vale.jpg',
+  '/twin.js','/twin-rules.js','/twin.css',
+  '/twin-barlow.ttf',
+  '/twin-sea.jpg',
+  '/twin-space.jpg',
+  '/twin-craft.webp',
+  '/twin-medal.webp',
+  '/twin-atlas.jpg',
+  '/twin-navybase.mp3',
+  '/twin-navybonus.mp3',
+  '/twin-navywin.mp3',
+  '/twin-orbitbase.mp3',
+  '/twin-orbitbonus.mp3',
+  '/twin-orbitwin.mp3',
+  '/twin-missile.mp3',
+  '/twin-rail.mp3',
+  '/twin-boom.mp3'])
 async function route(req, env, webauthn) {
   const {origin,pathname,protocol} = new URL(req.url)
   if (protocol !== 'https:' || origin !== env.CASINO_ORIGIN) return reply(404)
   const enabled = env.ALLOW_PUBLIC_PLAY === 'true' && !!env.CASINO_DB && !!env.AUTH_LIMIT && !!env.PLAY_LIMIT
   if (pathname === '/api/health' && req.method === 'GET') {
-    return reply(200,{version:'0.2.0-alpha.12',build:env.RELEASE,play:enabled,identity:'passkey'})
+    return reply(200,{version:'0.2.0-alpha.13',build:env.RELEASE,play:enabled,identity:'passkey'})
   }
   if (assets.has(pathname) && ['GET','HEAD'].includes(req.method)) {
     const asset = await env.ASSETS.fetch(new Request(req.url,{method:req.method}))

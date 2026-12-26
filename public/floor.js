@@ -2,6 +2,7 @@ const publicPlay=document.body.dataset.identity==='passkey'
 const {mountProfile}=await import(publicPlay?'./player.js':'./profile.js')
 import {reveal} from './results.js'
 import {slots,wheel} from './practice-rules.js'
+import {isTwin} from './twin-rules.js'
 import {stations} from './stations.js'
 const get=s=>document.querySelector(s)
 const hosted=location.protocol==='https:'
@@ -43,7 +44,7 @@ function setLaunch(active){
  launch.textContent=target?'Resume '+target.name:'Play Classic 777'
 }
 async function wallet(pots=false){
- const res=await fetch(api+(pots?'?pots=forge':''),{headers})
+ const res=await fetch(api+(pots==='twin'?'?pots=twin':pots?'?pots=forge':''),{headers})
  if(publicPlay&&res.status===401) location.reload()
  if(!res.ok) throw Error('Wallet unavailable')
  return res.json()
@@ -158,7 +159,19 @@ async function openStation(selected){
   if(data.active?.id==='0-3'&&!data.pots)data=await wallet(true)
   data=data.active?{...data.active,available:data.available,pots:data.pots}:data
   station=stations.find(s=>s.id===data.id)||selected
-  if(station.id==='0-3'){
+  if(isTwin(station.id)){
+   const [{mountTwin},snapshot]=await Promise.all([import('./twin.js'),wallet('twin')])
+   if(!cabinet.open)return
+   if(snapshot.active?.round!==(data.actions?data.round:undefined))throw Error('Wallet changed')
+   cabinet.close()
+   window.removeEventListener('focus',refreshLaunch)
+   data.available=snapshot.available
+   await mountTwin({id:station.id,data,pots:snapshot.pots,submit:move=>{
+    const request={...move,key:crypto.randomUUID()}
+    localStorage.setItem(pending,JSON.stringify(request))
+    return post(request)
+   }})
+  }else if(station.id==='0-3'){
    if(!forge){
     const {mountForge}=await import('./forge.js')
     forge=await mountForge({submit:async move=>{

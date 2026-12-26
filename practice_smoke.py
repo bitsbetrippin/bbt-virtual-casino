@@ -151,6 +151,34 @@ with sync_playwright() as p:
         assert before-88+result['gross']==result['available']
         expect(forge.locator('[data-return]')).to_have_text(f"{result['gross']/100:,.2f}")
         print(width,'Cloverforge recovered after a dropped response',flush=True)
+        click('Floor')
+        for game,name in [('0-4','Department of War Chest'),('0-5','Earth’s Last Stand')]:
+            expect(page.locator('#resume')).to_have_text('Play Classic 777')
+            click('All 21 stations')
+            click('Slots / '+name)
+            expect(page.locator('h1')).to_have_text(name)
+            click('Cinematic')
+            page.locator('#stake').select_option('25')
+            before=result['available']
+            settled.clear()
+            page.route('**/api/practice',disconnect,times=1)
+            page.locator('#spin').click()
+            expect(page.locator('#msg')).to_contain_text('Interrupted')
+            result=settled[0]
+            assert result['id']==game and result['stake']==25
+            page.reload()
+            click('Recover last play')
+            expect(page.locator('h1')).to_have_text(name)
+            if 'gross' not in result:
+                with page.expect_response(lambda r:r.url.endswith('/api/practice') and r.request.method=='POST',timeout=30000) as pick:
+                    page.locator('#climb:enabled').click(timeout=25000)
+                result=pick.value.json()
+            expect(page.locator('#spin')).to_be_enabled(timeout=90000)
+            assert before-25+result['gross']==result['available']
+            expect(page.locator('#balance')).to_have_text(f"{result['available']/100:,.2f}")
+            assert page.evaluate("localStorage.getItem('bbt.floor.pending')") is None
+            click('Floor')
+            print(width,name,'lost response recovered',flush=True)
         page.close()
     # Device-local registration, wallet isolation and restoration after logout.
     page=browser.new_page(viewport={'width':390,'height':844})
@@ -167,7 +195,7 @@ with sync_playwright() as p:
     press('Continue to floor')
     expect(page.locator('#player')).to_have_text('Orbit One')
     expect(page.locator('body')).to_have_class('quiet')
-    press('All 19 stations')
+    press('All 21 stations')
     page.locator('li button').nth(15).click()
     expect(page.locator('#balance')).to_have_text('5,000.00 bbtUSD')
     press('Deal')
@@ -195,7 +223,7 @@ with sync_playwright() as p:
     page.locator('#reduce').uncheck()
     press('Save profile')
     expect(page.locator('#player')).to_have_text('Orbit Two')
-    press('All 19 stations')
+    press('All 21 stations')
     page.locator('li button').nth(6).click()
     press('Red')
     expect(page.locator('.pocket')).to_have_count(1)

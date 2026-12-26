@@ -31,7 +31,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m http.server 8281 -b 127.0.0.1 -d public &
           python smoke.py
-      - name: Exercise all 19 practice stations on desktop and mobile
+      - name: Exercise all 21 practice stations on desktop and mobile
         run: bash check-practice.sh
       - name: Exercise signed staging accounts on an intercepted origin
         run: |

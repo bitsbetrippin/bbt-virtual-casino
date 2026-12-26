@@ -52,7 +52,7 @@ export async function mountProfile(api) {
     <label><input type="checkbox" id="reduce"> Reduce motion</label>
     <button class="primary" data-op="save">${registered?'Save profile':'Create player'}</button>
     <button data-op="logout">Sign out</button>` : `
-    <p>Play 19 games with 5,000 fictional bbtUSD. No purchases, prizes or cash value.</p>
+    <p>Play 21 games with 5,000 fictional bbtUSD. No purchases, prizes or cash value.</p>
     <button class="primary" data-op="login">Sign in with passkey</button>
     <button data-op="create">Create a passkey</button>
     <p>New here? Save a passkey, then sign in to create your player. Keep it in a synced password manager. A new passkey starts a separate wallet. There is no email reset.</p>`}

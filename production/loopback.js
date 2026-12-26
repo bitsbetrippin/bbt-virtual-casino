@@ -14,7 +14,7 @@ const env={
     const path=new URL(req.url).pathname
     const file=resolve('public',path==='/'?'index.html':path.slice(1))
     if(!file.startsWith(resolve('public')+sep)||!existsSync(file)) return new Response(null,{status:404})
-    const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg'}
+    const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.mp3':'audio/mpeg'}
     return new Response(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]}})
   }}
 }

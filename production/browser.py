@@ -274,7 +274,39 @@ with sync_playwright() as p:
         print(width,'Cloverforge settled, pot and wallet reconciled',flush=True)
         click('Floor')
         page.remove_listener('response',receipt)
+        for game,name in [('0-4','Department of War Chest'),('0-5','Earth’s Last Stand')]:
+            before=wallet()['available']
+            click('All 21 stations')
+            click('Slots / '+name)
+            expect(page.locator('h1')).to_have_text(name)
+            expect(page.locator('#balance')).to_have_text(f"{before/100:,.2f}")
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            click('Sound off')
+            expect(page.locator('#audio')).to_have_text('Sound on')
+            click('Cinematic')
+            page.locator('#stake').select_option('25')
+            with page.expect_response(lambda r:r.url==origin+'/api/game' and r.request.method=='POST') as sent:
+                page.locator('#spin').click()
+            first=sent.value.json()
+            assert first['id']==game and first['stake']==25
+            assert play(sent.value.request.post_data_json,sent.value.request.headers['idempotency-key']).json()==first
+            final=first
+            if first.get('actions'):
+                page.reload()
+                click('Resume '+name)
+                with page.expect_response(lambda r:r.url==origin+'/api/game' and r.request.method=='POST',timeout=45000) as pick:
+                    page.locator('#climb:enabled').click(timeout=30000)
+                final=pick.value.json()
+            expect(page.locator('#spin')).to_be_enabled(timeout=90000)
+            after=before-25+final['gross']
+            assert wallet()=={'active':None,'available':after}
+            assert api('game?pots=twin',extra=headers).json()['pots'][game+':25']==first['pot']
+            expect(page.locator('#balance')).to_have_text(f"{after/100:,.2f}")
+            expect(page.locator('#win')).to_have_text(f"{final['gross']/100:,.2f}")
+            click('Floor')
+            expect(page.locator('#player')).to_have_text('Release Verified')
+            print(width,name,'sound, spin, retry, progress and settlement verified',flush=True)
         logout()
-        print(width,'all 19 complete, signed out',flush=True)
+        print(width,'all 21 complete, signed out',flush=True)
         context.close()
     browser.close()
