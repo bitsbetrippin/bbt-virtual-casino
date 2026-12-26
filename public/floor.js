@@ -52,14 +52,6 @@ async function wallet(pots=false){
 // Keep unsubmitted holds local to this tab and exact round. They have no
 // authority over server cards, outcomes or settlement.
 const holdsKey='bbt.floor.holds.'+owner
-function readHolds(data){
- try{
-  const saved=JSON.parse(sessionStorage.getItem(holdsKey))
-  if(data.cards&&saved?.round===data.round&&saved.step===data.step&&/^[01]{5}$/.test(saved.mask))
-   return Array.from(saved.mask,Number)
- }catch{}
- return [0,0,0,0,0]
-}
 function render(data){
  current=data.actions?data:null
  const {id,name,zone}=station
@@ -71,7 +63,6 @@ function render(data){
  table.replaceChildren()
  actions.replaceChildren()
  message.textContent=data.text||'Choose a play'
- const held=readHolds(data)
  let choices=['Deal'],rules=''
  if(zone==='Slots'){
   const icons=Array.from(symbols[stations.indexOf(station)])
@@ -110,17 +101,6 @@ function render(data){
   button('Place bet',()=>send(pick.value))
  }else if(zone==='Blackjack'){
   rules=(id==='7-0'?'One deck':'Seven decks')+' · Fresh shuffle. Hit or stand. Dealer stands on soft 17. Blackjack pays 3:2. Double down adds 1 credit for one final card on your opening hand. Split an equal-rank pair once for 1 more credit. Play each hand in order. Split aces take one card each. Split 21 pays even money. No doubling after a split or insurance.'
- }else if(zone==='Video poker'){
-  rules='Gross returns from royal flush down · '+(id==='10-1'?'250, four deuces 200, wild royal 25, five of a kind 15, straight flush 9, quads 5, full house 3, flush 2, straight 2, trips 1.':
-  id==='11-0'?'250, 50, quads A/2–4/5–K 160/80/50, full house 10, flush 7, straight 5, trips 3, two pair 1, high pair J+ 1.':'250, 50, 25, 9, 6, 4, 3, 2, 1 for Jacks or better.')
-  if(data.cards) data.cards.forEach((card,i)=>{
-   const b=button(card,()=>{
-    held[i]^=1
-    b.setAttribute('aria-pressed',!!held[i])
-    try{sessionStorage.setItem(holdsKey,JSON.stringify({round:data.round,step:data.step,mask:held.join('')}))}catch{}
-   },table)
-   b.setAttribute('aria-pressed',!!held[i])
-  })
  }else if(id==='8-0'){
   choices=['Roll','Don’t pass','Field']
   rules='Roll plays Pass. 7 or 11 wins, 2, 3 or 12 loses. Otherwise make the point before 7. Don’t pass reverses this with 12 pushing on the first roll. Field returns 3× on 2 or 12, 2× on 3, 4, 9, 10 or 11 in one roll.'
@@ -135,7 +115,7 @@ function render(data){
  reveal(table,station,data)
  if(current&&data.stake) message.textContent+='\nCommitted '+money(data.stake)
  if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?(data.payouts?'Push · Net even':'Push'):data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
- for(const option of data.actions||choices) if(data.available>=(option==='Raise 2'?200:['Split','Double down','Bet 1','Call 1'].includes(option)?100:0)) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
+ for(const option of data.actions||choices) if(data.available>=(option==='Raise 2'?200:['Split','Double down','Bet 1','Call 1'].includes(option)?100:0)) button(option,()=>send(option))
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}
 }
 async function openStation(selected){
@@ -159,7 +139,15 @@ async function openStation(selected){
   if(data.active?.id==='0-3'&&!data.pots)data=await wallet(true)
   data=data.active?{...data.active,available:data.available,pots:data.pots}:data
   station=stations.find(s=>s.id===data.id)||selected
-  if(isTwin(station.id)){
+  if(station.zone==='Video poker'){
+   const {mountPoker}=await import('./poker.js')
+   if(!cabinet.open)return
+   mountPoker(cabinet,{id:station.id,data,holdsKey,exit:refreshLaunch,submit:move=>{
+    const request={...move,key:crypto.randomUUID()}
+    localStorage.setItem(pending,JSON.stringify(request))
+    return post(request)
+   }})
+  }else if(isTwin(station.id)){
    const [{mountTwin},snapshot]=await Promise.all([import('./twin.js'),wallet('twin')])
    if(!cabinet.open)return
    if(snapshot.active?.round!==(data.actions?data.round:undefined))throw Error('Wallet changed')

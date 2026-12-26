@@ -1,3 +1,4 @@
+import {video,validPoker,payouts,creditsFor} from './public/poker-rules.js'
 import {playTwin} from './twin.js'
 import {isTwin} from './public/twin-rules.js'
 import {stations} from './public/stations.js'
@@ -50,27 +51,26 @@ export function best(cards){
  }
  return winner
 }
-export function poker(cards,variant){
+export function poker(cards,variant,count=1){
  const wild=variant==='10-1'
  const fixed=cards.filter(c=>!wild||rank(c)!==2)
  const flush=new Set(fixed.map(c=>Math.floor(c/13))).size===1
- if(fixed.length===1) return ['Four deuces',20000]
- let top=['No payout',0]
+ let row=-1
  function visit(values,min){
   if(values.length<5){
    for(let n=min;n<=14;n++) visit([...values,n],n)
    return
   }
   const [type,primary]=score(values,flush)
-  const pay=wild?[0,0,0,1,2,2,3,5,9,fixed.length===5?250:25,15]:
-   variant==='11-0'?[0,primary>=11?1:0,1,3,5,7,10,primary===14?160:primary<=4?80:50,50,250]:
-   [0,primary>=11?1:0,2,3,4,6,9,25,50,250]
-  if(pay[type]*100>top[1]) top=[names[type],pay[type]*100]
+  const candidate=wild?[-1,-1,-1,9,8,7,6,5,4,fixed.length===5?0:2,3][type]:
+    variant==='11-0'?[-1,primary>=11?10:-1,9,8,7,6,5,primary===14?2:primary<=4?3:4,1,0][type]:
+    [-1,primary>=11?8:-1,7,6,5,4,3,2,1,0][type]
+  if(candidate>=0&&(row<0||candidate<row))row=candidate
  }
- visit(fixed.map(rank),2)
- return top
+ if(fixed.length===1)row=1
+ else visit(fixed.map(rank),2)
+ return [payouts[variant][row]?.[0]??'No payout',creditsFor(variant,row,count)*100,row]
 }
-
 const points=hand=>hand.reduce((s,c)=>s+(rank(c)===14?1:rank(c)>=10?0:rank(c)),0)%10
 export function bankerDraw(b,t){
  return t===undefined?b<=5:b<=2||b===3&&t!==8||b===4&&t>=2&&t<=7||b===5&&t>=4&&t<=7||b===6&&(t===6||t===7)
@@ -81,6 +81,25 @@ export function advance(state,action,bet={}){
  const station=stations.find(s=>s.id===id)
  if(!station) return null
  if(isTwin(id))return playTwin(state,action,bet,random)
+ if(video(id)){
+  if(bet.lines!==undefined||bet.unit!==undefined||bet.denom!==undefined||bet.level!==undefined||bet.bet!==undefined)return null
+  if(!state.step){
+   const legacy=bet.coin===undefined&&bet.count===undefined
+   if(action!=='Deal'||!legacy&&!validPoker(bet.coin,bet.count))return null
+   state.coin=legacy?100:bet.coin
+   state.count=legacy?1:bet.count
+   state.deck=shoe()
+   state.hand=state.deck.splice(0,5)
+  }else if(state.step!==1||bet.coin!==undefined||bet.count!==undefined||!/^Draw[01]{5}$/.test(action))return null
+  // Alpha 13 hands were one 1.00 credit. Keep their original deck and bet.
+  const {coin=100,count=1,hand,deck}=state
+  const wager={coin,count,stake:coin*count}
+  if(!state.step)return {...wager,text:'Select cards to hold',actions:['Draw'],cards:hand.map(label)}
+  const final=hand.map((c,i)=>action[i+4]==='1'?c:deck.pop())
+  const [name,,row]=poker(final,id,count)
+  return {...wager,final:final.map(label),row,text:display(final)+'\n'+name,gross:creditsFor(id,row,count)*coin}
+ }
+ if(bet.coin!==undefined||bet.count!==undefined)return null
  if(id===forgeId)return playForge(state,action,bet,random)
  if(bet.denom!==undefined||bet.level!==undefined)return null
  const start=!state.step
@@ -117,7 +136,7 @@ export function advance(state,action,bet={}){
   if(id==='9-0'&&action==='Challenge') state.challenge=true
   else if(action!=='Deal') return null
   state.deck=shoe(station.zone==='Blackjack'&&id!=='7-0'?7:1)
-  state.hand=state.deck.splice(0,station.zone==='Video poker'?5:2)
+  state.hand=state.deck.splice(0,2)
   state.house=state.deck.splice(0,2)
  }
  const {hand,house,deck}=state
@@ -155,13 +174,6 @@ export function advance(state,action,bet={}){
   if(!natural&&t<=21) while(dealer()<17) house.push(deck.pop())
   const gross=t>21?0:natural?(dealer()===21?100:250):dealer()>21||t>dealer()?200:t===dealer()?100:0
   return done(you+'\nDealer '+display(house)+' · '+dealer(),double?2*gross:gross,{stake:double?200:100})
- }
- if(station.zone==='Video poker'){
-  if(start) return wait('Select cards to hold',['Draw'],{cards:hand.map(label)})
-  if(!/^Draw[01]{5}$/.test(action)) return null
-  const final=hand.map((c,i)=>action[i+4]==='1'?c:deck.pop())
-  const [text,gross]=poker(final,id)
-  return done(display(final)+'\n'+text,gross)
  }
  if(id==='9-0'&&state.challenge) return challenge(state,action)
  if(id==='9-0'){
