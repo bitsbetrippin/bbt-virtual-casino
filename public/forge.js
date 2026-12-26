@@ -250,10 +250,11 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
   <p>The theoretical return including complete pot cycles is 96% rounded. It is a long-run average. Paid is the gross amount including any stake returned. Net subtracts the bet. The pot shows earned coins and never changes the odds. No purchases, prizes or cash value.</p>`
   if(data){
    const out=document.createElement('p'),f=data.frame
-   const items=f.wins.map(w=>labels[w.id]+' on '+w.count+' reels × '+w.ways+' ways = '+rate(w.amount))
-   if(f.coinPay)items.push('Free coins +'+rate(f.coinPay))
-   if(f.potPay)items.push('Full pot +'+rate(f.potPay))
-   if(f.strikePay)items.push('Strike +'+rate(f.strikePay))
+   const paid=n=>credits(n*data.denom*data.level)
+   const items=f.wins.map(w=>labels[w.id]+' on '+w.count+' reels × '+w.ways+' ways = '+paid(w.amount))
+   if(f.coinPay)items.push('Free coins +'+paid(f.coinPay))
+   if(f.potPay)items.push('Full pot +'+paid(f.potPay))
+   if(f.strikePay)items.push('Strike +'+paid(f.strikePay))
    if(data.jackpot!=null)items.push(tiers[data.jackpot]+' +'+credits(data.stake*prizes[data.jackpot]))
    out.textContent='Latest result · '+credits(data.stake)+' bet · '+credits(data.total)+(pending()?' banked':' paid')+'\n'+items.join('\n')
    out.className='cf-receipt';target.prepend(out)

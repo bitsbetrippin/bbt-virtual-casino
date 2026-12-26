@@ -168,7 +168,6 @@ export const welcome=[[0,3,4,6],[5,8,1,11],[1,0,9,7],[6,10,3,4],[11,5,2,0]]
 export function renderForge(root,art,hit){
  const get=sel=>root.querySelector(sel)
  const top=get('.cf-sky'),wheels=get('.cf-reels'),fx=get('.cf-effects')
- const pads=[...get('.cf-bank').children]
  top.getContext('2d').drawImage(art.back,0,0,top.width,top.height)
  let board=welcome,fill=0,spin=null,seq=null,raf=0,visible=false,painted=false,last=0,active=false
  let flight=[],lamps=[],spot=null

@@ -27,6 +27,14 @@ with sync_playwright() as p:
         expect(root).to_have_attribute('data-sequence',str(counter),timeout=10000)
         expect(page.locator('[data-event]')).not_to_contain_text('Interrupted')
     capture('desktop')
+    for d in [1,5,10,25,100,200,500]:
+        page.get_by_label('Denomination',exact=True).select_option(str(d))
+        for level in range(1,6):
+            click(str(level)+'×')
+            expect(page.locator('[data-cost]')).to_have_text(f'{88*d*level/100:,.2f}')
+            expect(page.locator('[data-jack="3"]')).to_have_text(f'{88*d*level*500/100:,.2f}')
+    print('35 bet totals and Grand meters passed',flush=True)
+    click('Reset demo')
     for w,h in [(320,640),(390,860),(430,932),(768,1024),(1440,960),(2160,3840)]:
         page.set_viewport_size({'width':w,'height':h})
         dims=root.evaluate("""e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight,
