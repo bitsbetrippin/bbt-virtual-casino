@@ -181,7 +181,7 @@ export function renderForge(root,art,hit){
  const get=sel=>root.querySelector(sel)
  const top=get('.cf-sky'),wheels=get('.cf-reels'),fx=get('.cf-effects')
  top.getContext('2d').drawImage(art.back,0,0,top.width,top.height)
- let board=welcome,fill=0,spin=null,seq=null,raf=0,visible=false,painted=false,last=0,active=false
+ let board=welcome,fill=0,spin=null,seq=null,raf=0,visible=false,active=false
  let flight=[],lamps=[],spot=null
  const skyFx=get('.cf-weather'),cauldron=get('.cf-pot')
  const reels=wheels.getContext('2d',{alpha:false})
@@ -202,10 +202,9 @@ export function renderForge(root,art,hit){
  function resize(){
   if(!visible)return
   if(!spin)setSize(wheels,2160)
-  setSize(skyFx,840);setSize(fx,1000)
-  painted=false
+  setSize(fx,1000)
   if(!spin)drawStill()
-  if(quiet())atmosphere(0)
+  if(quiet())atmosphere()
  }
  new ResizeObserver(resize).observe(wheels)
  function face(ctx,id,x,y,w,h,highlight=false){
@@ -226,7 +225,6 @@ export function renderForge(root,art,hit){
   const w=wheels.width/5,h=wheels.height/board[0].length
   board.forEach((col,r)=>col.forEach((id,j)=>face(reels,id,
    Math.floor(r*w),Math.floor(j*h),Math.ceil(w),Math.ceil(h),lamps[r]?.has(j))))
-  painted=true
  }
  // Composite strips in the browser. Each has a repeatable middle, the
  // previous stop at the bottom and room above for the exact server stop.
@@ -267,32 +265,18 @@ export function renderForge(root,art,hit){
   for(const s of strips)s.style.visibility='hidden'
   wheels.style.visibility='visible'
  }
- function atmosphere(t){
-  const c=skyFx.getContext('2d')
-  c.setTransform(skyFx.width/1774,0,0,skyFx.height/887,0,0)
-  c.clearRect(0,0,1774,887)
-  const time=quiet()?0:t/1000
-  // Furnace light, rotating pinion, sparks, smoke and water highlights.
-  c.save()
-  c.globalCompositeOperation='lighter'
-  c.globalAlpha=.29+.13*Math.sin(time*6)+.065*Math.cos(time*15)
-  ellipse(c,1468,469,140,155,shine(c,1468,469,133,'ff9521 f5790c79 ee650000'))
-  c.globalAlpha=.64
-  for(let i=0;i<17;i++){
-   const u=(time*.35+i*.153)%1
-   ellipse(c,1464+Math.sin(i*51+u)*71,505-u*190,3*(1-u),5*(1-u),'#ffe26a')
+ // Render small scenery layers once. The compositor can move each layer
+ // independently while the main thread handles player input and stops.
+ function scenery(){
+  const sprite=(name,x,y,w,el=document.createElement('i'))=>{
+   el.className='cf-'+name
+   Object.assign(el.style,{left:x/17.74+'%',top:y/8.87+'%',width:w/17.74+'%'})
+   skyFx.append(el)
+   return el
   }
-  c.restore()
-  for(let j=0;j<10;j++){
-   const u=(j*.1+time*.34)%1
-   ellipse(c,1647+u*51+9*Math.sin(u*5),125-u*139,9+u*49,11+u*45,'rgba(255,244,225,'+(.19*(1-u))+')')
-  }
-  for(let j=0;j<9;j++){
-   const u=(j*.233+time*1.4)%1
-   ellipse(c,1055+j*5,403+58*u,1.6,7,'#e1fcff88')
-  }
-  c.save()
-  c.translate(1570,300);c.rotate(time*.36)
+  const gear=sprite('cog',1514,244,112,paint(176))
+  const c=gear.getContext('2d')
+  c.translate(88,88);c.scale(1.55,1.55)
   for(let i=0;i<12;i++){
    c.rotate(tau/12)
    badge(c,-7,-53,14,18,3,'#ea9c33')
@@ -300,23 +284,34 @@ export function renderForge(root,art,hit){
   ellipse(c,0,0,44,44,band(c,-44,88,metal));ellipse(c,0,0,34,34,'#542810')
   for(let i=0;i<6;i++){c.rotate(tau/6);badge(c,-4,-36,8,36,3,'#db8730')}
   ellipse(c,0,0,14,14,'#ffdb5d')
-  c.restore()
+  sprite('fire',1333,326,270)
+  for(let i=0;i<4;i++){
+   sprite('smoke',1630,103,36).style.animationDelay=(-i*.87)+'s'
+   sprite('falls',1055+i*9,408,6).style.animationDelay=(-i*.21)+'s'
+  }
+  for(let i=0;i<10;i++){
+   const ember=sprite('ember',1395+((i*57)%145),495,10)
+   ember.style.animationDelay=(-i*.27)+'s'
+   ember.style.animationDuration=(1.4+.65*(i%3))+'s'
+  }
+  for(const [i,[x,y]] of [[327,66],[587,168],[829,489],[1134,495],[1476,182],[728,116],[1255,434],[1590,522]].entries()){
+   const star=paint(112)
+   glimmer(star.getContext('2d'),56,56,55)
+   sprite('twinkle',x-37,y-37,74,star).style.animationDelay=(-i*.59)+'s'
+  }
+  for(let i=0;i<12;i++){
+   const light=sprite('mote',719+(i*187%514),488+(i*12%60),10)
+   light.style.animationDelay=(-i*.42)+'s'
+   light.style.animationDuration=(2.7+(i%4)*.65)+'s'
+  }
+ }
+ scenery()
+ function atmosphere(){
   if(shown!==fill){
    const k=cauldron.getContext('2d')
    k.clearRect(0,0,650,520)
    k.drawImage(art.pot(fill),0,0)
    shown=fill
-  }
-  for(let i=0;i<21;i++){
-   const u=(i*.293+time*.116)%1
-   const x=990+Math.sin(time*.99+i*4.7)*318,y=593-u*337
-   c.globalAlpha=Math.sin(u*Math.PI)*.91
-   ellipse(c,x,y,4,5,'#fff590')
-  }
-  c.globalAlpha=1
-  for(const [i,[x,y]] of [[327,66],[587,168],[829,489],[1134,495],[1476,182],[728,116],[1255,434],[1590,522]].entries()){
-   const power=Math.max(0,Math.sin(time*2.3+i*1.86))**10
-   if(power>.01)glimmer(c,x,y,(active?64:34)*power,time+i)
   }
  }
  function paintFX(now){
@@ -372,7 +367,7 @@ export function renderForge(root,art,hit){
   raf=0
   if(!visible)return
   try{
-   if(!quiet()&&(now-last>28||active||!painted)){atmosphere(now);last=now}
+   if(shown!==fill)atmosphere()
    if(spin)spin(now)
    if(seq)seq(now)
    if(flight.length||spot||fx.dataset.dirty){
@@ -380,7 +375,7 @@ export function renderForge(root,art,hit){
     if(flight.length||spot)fx.dataset.dirty='1'
     else delete fx.dataset.dirty
    }
-  }finally{if(!quiet()||active||spin||seq)wake()}
+  }finally{if(active||spin||seq||spot||flight.length||fx.dataset.dirty)wake()}
  }
  function wake(){if(!raf&&visible)raf=requestAnimationFrame(tick)}
  function reveal(frame){
@@ -388,7 +383,7 @@ export function renderForge(root,art,hit){
   const {wins,keys,hammers}=frame
   board.forEach((col,i)=>lamps.push(new Set(col.flatMap((v,j)=>
    (keys>=3&&v===10||hammers>=3&&v===9||wins.some(w=>i<w.count&&(v===8||v===w.id)))?[j]:[]))))
-  drawStill();atmosphere(performance.now())
+  drawStill();atmosphere()
  }
  function impact(frame){
   let duration=0
@@ -476,10 +471,10 @@ export function renderForge(root,art,hit){
    visible=true;fill=count;board=welcome;lamps=[]
    resize()
    if(frame)reveal(frame)
-   else{drawStill();atmosphere(0)}
+   else{drawStill();atmosphere()}
    wake()
   },
-  meter(n){fill=n;atmosphere(performance.now())},
+  meter(n){fill=n;atmosphere()},
   celebrate(){if(!quiet()){spot=performance.now();wake()}},
   close(){
    visible=false;cancelAnimationFrame(raf);raf=0;spot=null;flight=[]

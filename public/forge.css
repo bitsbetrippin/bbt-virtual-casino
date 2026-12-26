@@ -43,8 +43,13 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-bloom .cf-valley{height:24%}
 .cf-sky,.cf-weather,.cf-reels,.cf-effects{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .cf-effects{z-index:4}
-.cf-weather,.cf-effects{will-change:transform}
-.cf-sky,.cf-pot{will-change:transform}
+.cf-effects{will-change:transform}
+.cf-weather>*{position:absolute;display:block;aspect-ratio:1;pointer-events:none}
+.cf-fire{background:radial-gradient(#ffb224b0,#ff671737 59%,transparent 72%);opacity:.62}
+.cf-ember,.cf-mote,.cf-falls,.cf-smoke,.cf-twinkle{opacity:0}
+.cf-ember,.cf-mote{border-radius:100%;background:#fff78c;box-shadow:0 0 .7cqw #ffbc21}
+.cf-falls{background:#fff;aspect-ratio:1/4}
+.cf-smoke{background:radial-gradient(#e2efeb 20%,transparent 72%);border-radius:100%}
 .cf-track{position:absolute;top:0;visibility:hidden;pointer-events:none;width:20.02%;will-change:transform}
 .cf-reels{z-index:0}
 .cf-track{z-index:1}
@@ -105,12 +110,25 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-guide>div{grid-template-columns:54px 1fr;gap:6px;text-align:left}
 .cf-receipt{white-space:pre-line;color:#9bfacb}
 @media(prefers-reduced-motion:no-preference){
+ .cf-weather .cf-cog{animation:cf-turn-cog 16s linear infinite}
+ .cf-weather .cf-fire{animation:cf-furnace 1.41s infinite alternate}
+ .cf-weather .cf-ember{animation:cf-updraft 2.3s linear infinite}
+ .cf-weather .cf-mote{animation:cf-updraft 3.8s ease-out infinite}
+ .cf-weather .cf-smoke{animation:cf-chimney 3.48s linear infinite}
+ .cf-weather .cf-falls{animation:cf-stream .84s linear infinite}
+ .cf-weather .cf-twinkle{animation:cf-shimmer 3.25s ease-out infinite}
  .cf-banner,.cf-pick button{animation:cf-unfold .39s ease-out}
  .cf-choice button[data-open=false] canvas{animation:cf-bob 2.4s ease-in-out infinite}
  .cf-choice button:nth-child(2n) canvas{animation-delay:-1.2s}
  .cf-vault button.cf-show{animation:cf-turn .35s ease-out}
  .cf-bloom .cf-valley:before,.cf-bloom .cf-valley:after{animation:cf-pulse 1.45s ease-in-out infinite alternate}
 }
+@keyframes cf-turn-cog{to{transform:rotate(360deg)}}
+@keyframes cf-furnace{0%{opacity:.33}40%{opacity:.74}55%{opacity:.52}62%{opacity:.62}88%{opacity:.45}100%{opacity:.87}}
+@keyframes cf-updraft{0%{opacity:0;transform:translate3d(0,0,0)}23%{opacity:.95}58%{transform:translate3d(340%,-1270%,0) scale(.8)}100%{opacity:0;transform:translate3d(0,-2200%,0) scale(.3)}}
+@keyframes cf-chimney{0%{opacity:0;transform:scale(.6)}22%{opacity:.26}100%{opacity:0;transform:translate3d(160%,-380%,0) scale(3.2)}}
+@keyframes cf-stream{0%{opacity:0}46%{opacity:.48}100%{opacity:0;transform:translateY(230%)}}
+@keyframes cf-shimmer{0%,36%,100%{opacity:0;transform:rotate(-30deg) scale(.05)}17%{opacity:1;transform:rotate(50deg) scale(1.12)}}
 @keyframes cf-turn{from{transform:perspective(42cqw) rotateY(91deg)}to{transform:perspective(42cqw) rotateY(0)}}
 @keyframes cf-pulse{from{opacity:.78}to{opacity:1}}
 @keyframes cf-unfold{0%{opacity:.1;transform:perspective(70cqw) rotateX(68deg) scale(.68)}75%{transform:scale(1.05)}}

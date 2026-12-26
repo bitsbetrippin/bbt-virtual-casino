@@ -42,7 +42,7 @@ function markup(demo){
  <div class="cf-prizes">${prize(3)}${prize(2)}${prize(1)}${prize(0)}</div>
  <div class="cf-scene">
  <div class="cf-valley" aria-label="Finn the goldsmith at the enchanted forge">
- <div class="cf-landscape"><canvas class="cf-sky" width="2128" height="1064"></canvas><canvas class="cf-pot" width="650" height="520"></canvas><canvas class="cf-weather"></canvas></div>
+ <div class="cf-landscape"><canvas class="cf-sky" width="2128" height="1064"></canvas><canvas class="cf-pot" width="650" height="520"></canvas><div class="cf-weather" aria-hidden="true"></div></div>
  </div>
  <div class="cf-ribbon"><span data-ways>1,024 ways</span><span data-event role="status"></span></div>
  <div class="cf-field">
