@@ -65,6 +65,9 @@ function cylinder(gl,reel,atlas) {
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
  gl.generateMipmap(gl.TEXTURE_2D)
  const pos=gl.getUniformLocation(program,'stop'),exposure=gl.getUniformLocation(program,'blur')
+ // The top-left to bottom-left triangle order is clockwise on the front
+ // half. Avoid shading the hidden backs of all three cylinders.
+ gl.frontFace(gl.CW);gl.enable(gl.CULL_FACE)
  gl.enable(gl.DEPTH_TEST)
  return (value,speed)=>{
   gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
@@ -80,6 +83,16 @@ function projected(canvas,reel,atlas){
  strip.width=240;strip.height=168*29
  const t=strip.getContext('2d')
  for(let j=0;j<29;j++)t.drawImage(atlas,0,336*strips[reel][(23+j)%25],480,336,0,j*168,240,168)
+ // A short vertical shutter exposure at cruise speed. Bake this once
+ // rather than filtering or compositing the entire screen on each frame.
+ const blurred=document.createElement('canvas')
+ blurred.width=strip.width;blurred.height=strip.height
+ const b=blurred.getContext('2d')
+ b.drawImage(strip,0,0)
+ for(const [i,offset] of [-5,5,-10,10,-15,15].entries()){
+  b.globalAlpha=1/(i+2)
+  b.drawImage(strip,0,offset)
+ }
  const rows=[]
  const {width:w,height:h}=canvas
  const sample=y=>{
@@ -96,9 +109,10 @@ function projected(canvas,reel,atlas){
   const [dy,width]=sample(y),[end]=sample(y+step)
   rows.push([y,dy,width,end-dy])
  }
- return value=>{
+ return (value,speed=0)=>{
+  const texture=speed>.5?blurred:strip
   const center=168*(2.5+(value%25+25)%25)
-  for(const [y,dy,width,range] of rows)c.drawImage(strip,120-width/2,center+dy,width,range,0,y,w,step)
+  for(const [y,dy,width,range] of rows)c.drawImage(texture,120-width/2,center+dy,width,range,0,y,w,step)
  }
 }
 export function drums(els){

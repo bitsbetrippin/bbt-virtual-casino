@@ -220,10 +220,16 @@ export function casing(canvas){
   for(let i=0;i<11;i++) lamp(x+39,276+i*47,9)
  }
  box(152,217,896,579,23,vert(217,579,'130914 532122 1a0d19 100813 45181a'))
+ // Project the two turned axle faces and the shaft between them.
  box(1100,524,80,144,29,metal(524,144))
- oval(1147,595,38,metal(555,76),70)
+ oval(1147,595,38,metal(525,140),70)
+ oval(1147,595,31,vert(534,122,'601e07 a56515 ffffad'),60)
+ oval(1147,595,27,across(1120,54,brass),55)
+ oval(1147,595,16,'#250f06',42)
  // Cast arch with a fluted ruby sunburst under clear lacquer.
- const roof='M112 222 L124 126 Q124 103 175 87 Q600 -73 1025 87 Q1076 103 1076 126 L1088 222Z'
+ // The upper outline is a quadratic rail. At its apex the metal profile
+ // reaches 23 units above the rail, leaving clearance inside the canvas.
+ const roof='M112 222 L124 126 Q124 103 175 87 Q600 -25 1025 87 Q1076 103 1076 126 L1088 222Z'
  for(const [w,col] of [[46,'#301015'],[40,across(106,988,brass)],[29,'#763004'],[23,'#ffe188'],[18,'#c6771a'],[8,'#ffdd7f']])draw(roof,col,w)
  draw(roof,ruby)
  c.save();c.clip(new Path2D(roof))
@@ -239,13 +245,13 @@ export function casing(canvas){
  c.restore()
  for(let i=-14;i<=14;i++){
   const u=i/14
-  lamp(600+448*u,29+85*u*u,8)
+  lamp(600+448*u,41+72*u*u,7.4)
  }
  for(const x of [147,1053])for(const y of [146,179])lamp(x,y,8)
  c.save()
- c.translate(600,71)
+ c.translate(600,75)
  c.textAlign='center'
- c.font='900 24px Georgia,serif'
+ c.font='900 22px Georgia,serif'
  c.fillStyle='#ffe2a0'
  c.shadowColor='#390307';c.shadowBlur=4;c.shadowOffsetY=2
  c.fillText('C L A S S I C',0,0)
@@ -287,10 +293,16 @@ export function casing(canvas){
  box(163,686,874,94,16,'#0f080a')
  molding(c,roundRail(163,686,874,94,16),6)
  for(const x of [455,745])box(x,699,2,67,1,vert(699,67,'442212 c88b49 37220b'))
- // Sloped control deck and curled bullnose
+ // Beveled control deck and curled bullnose
  draw('M86 783 H1114 L1172 934 H28Z',across(28,1144,brass))
  draw('M111 795 H1089 L1135 930 H65Z',vert(795,135,'240c11 711726 440815 270916'))
  draw('M111 795 H1089 L1135 930 H65Z','#f4ac42',3)
+ // Brushed striations across the lacquered deck. Deterministic grain
+ // preserves the same appearance across refreshes and render paths.
+ for(let j=0;j<112;j++){
+  const y=808+j,left=121-j*.34
+  draw('M'+left+' '+y+'H'+(1200-left),j%3===0?'#ffd0720d':'#4c041027',.66)
+ }
  box(59,780,1082,27,12,metal(780,27))
  box(51,941,1098,55,17,across(51,1098,'2b1517 6f2919 120811 240508 2b050a 42140d 0d060c'))
  box(22,924,1156,48,18,metal(924,48))

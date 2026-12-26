@@ -51,6 +51,7 @@ function structure(demo){
  <div class="c7-stage">
  <div class="c7-body">
  <canvas class="c7-case" width="1800" height="1500" aria-hidden="true"></canvas>
+ <div class="c7-bulbs" aria-hidden="true">${'<i></i>'.repeat(11)}</div>
  <div class="c7-drums" role="img" aria-label="Three reels"><div></div><div></div><div></div></div>
  <svg class="c7-path" viewBox="0 0 1200 1000" aria-hidden="true">
  <polyline stroke="#43070a" stroke-width="8"/><polyline stroke="#ffd755" stroke-width="4"/>
@@ -130,6 +131,7 @@ export function makeClassic(submit,onExit,demo=false){
   s.selectedIndex+=Number(key.dataset.step)
   change()
  }
+ all('.c7-bulbs i').forEach((bulb,i)=>bulb.style.animationDelay=(i*.075)+'s')
  const sound=find('[data-audio]')
  sound.onclick=()=>{
   const active=audio.toggle()
@@ -146,6 +148,7 @@ export function makeClassic(submit,onExit,demo=false){
   stops=data.stops.slice()
   stops.forEach((n,r)=>engines[r](n))
   showBoard()
+  // Only a positive net activates the additional lights.
   const net=data.gross-data.stake
   const hits=data.hits
   dialog.classList.toggle('c7-win',net>0)
@@ -224,13 +227,14 @@ export function makeClassic(submit,onExit,demo=false){
    if(!spin.disabled)spin.focus({preventScroll:true})
   }
  }
- spin.onclick=arm.onclick=play
- let grab
- arm.onpointerdown=e=>{if(!busy){grab=e.clientY;arm.setPointerCapture(e.pointerId)}}
+ spin.onclick=play
+ let grab,pulled=false
+ arm.onclick=e=>{if(!pulled||!e.detail)play();pulled=false}
+ arm.onpointerdown=e=>{if(!busy){pulled=false;grab=e.clientY;arm.setPointerCapture(e.pointerId)}}
  arm.onpointermove=e=>{
   if(grab==null)return
   const pull=(e.clientY-grab)/dialog.clientHeight
-  if(pull>.06){grab=null;play()}
+  if(pull>.06){grab=null;pulled=true;play()}
  }
  arm.onlostpointercapture=()=>{grab=null}
  dialog.addEventListener('keydown',e=>{
