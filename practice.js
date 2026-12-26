@@ -39,23 +39,24 @@ export default {
   if(running?.round_id!==input.round) return reply({},409)
   const state=running?JSON.parse(running.state):{id:input.id,round:crypto.randomUUID(),step:0}
   if(state.id!==input.id||state.step!==input.step) return reply({},409)
+  const prior=state.units||1
   const output=advance(state,input.action)
   if(!output) return reply({},400)
   const {id,round}=state
+  // Derive exposure only from the server engine. Each increase requires a
+  // separate reservation in the same transaction as the action and state.
+  const units=(output.stake??100)/100
+  if(!Number.isInteger(units)||units<prior||units>prior+1||units>5) throw Error('Invalid stake transition')
+  state.units=units
   const response=JSON.stringify({...output,id,round,step:++state.step})
   const batch=[]
-  if(!running) batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v2',100)",round,owner,key,id))
+  const leg=i=>i===0?round:round+'-extra-'+i
+  if(!running||units>prior) batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v3',100)",leg(units-1),owner,key,id))
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
   if(output.gross!==undefined){
-   // Both stakes and the completed step commit together. The key on the
-   // action row prevents a second debit on a replay, even across tabs.
-   const doubled=output.stake===200
-   if(doubled){
-    const extra=round+'-double'
-    batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v2',100)",extra,owner,key,id))
-    batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",extra,output.gross/2))
-   }
-   batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",round,doubled?output.gross/2:output.gross))
+   const payouts=output.payouts||Array(units).fill(output.gross/units)
+   if(payouts.length!==units||!payouts.every(Number.isInteger)||payouts.reduce((a,b)=>a+b,0)!==output.gross) throw Error('Invalid settlement')
+   payouts.forEach((amount,i)=>batch.push(sql("INSERT INTO receipts(round_id,kind,gross) VALUES(?,'settled',?)",leg(i),amount)))
    if(running) batch.push(sql('DELETE FROM practice_active WHERE round_id=?',round))
   }else if(running) batch.push(sql('UPDATE practice_active SET state=?,response=? WHERE round_id=?',JSON.stringify(state),response,round))
   else batch.push(sql("INSERT INTO practice_active VALUES(?,?,?,?)",owner,round,JSON.stringify(state),response))

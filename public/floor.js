@@ -100,7 +100,7 @@ function render(data){
   actions.append(group,pick)
   button('Place bet',()=>send(pick.value))
  }else if(zone==='Blackjack'){
-  rules=(id==='7-0'?'One deck':'Seven decks')+' · Fresh shuffle. Hit or stand. Dealer stands on soft 17. Blackjack pays 3:2. Double down adds 1 credit for one final card on your opening hand. No insurance or splits.'
+  rules=(id==='7-0'?'One deck':'Seven decks')+' · Fresh shuffle. Hit or stand. Dealer stands on soft 17. Blackjack pays 3:2. Double down adds 1 credit for one final card on your opening hand. Split an equal-rank pair once for 1 more credit. Play each hand in order. Split aces take one card each. Split 21 pays even money. No doubling after a split or insurance.'
  }else if(zone==='Video poker'){
   rules='Gross returns from royal flush down · '+(id==='10-1'?'250, four deuces 200, wild royal 25, five of a kind 15, straight flush 9, quads 5, full house 3, flush 2, straight 2, trips 1.':
   id==='11-0'?'250, 50, quads A/2–4/5–K 160/80/50, full house 10, flush 7, straight 5, trips 3, two pair 1, high pair J+ 1.':'250, 50, 25, 9, 6, 4, 3, 2, 1 for Jacks or better.')
@@ -118,11 +118,12 @@ function render(data){
  }else if(id==='9-1'){
   choices=['Player','Banker','Tie']
   rules='Eight decks · Player pays 1:1, Banker 0.95:1, Tie 8:1. Ties push side bets.'
- }else rules='Heads-up checkdown · Fixed stake. Opponent always checks. Check through the river or fold. Best five cards win.'
+ }else rules='Heads-up · Both ante 1. Check, fold or bet 1 per street. The practice opponent checks back or calls. No raises. Best five cards win.'
  get('#rules').textContent=rules
  reveal(table,station,data)
- if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?'Push':data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
- for(const option of data.actions||choices) if(option!=='Double down'||data.available>=100) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
+ if(current&&data.stake) message.textContent+='\nCommitted '+money(data.stake)
+ if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?(data.payouts?'Push · Net even':'Push'):data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
+ for(const option of data.actions||choices) if(!['Split','Double down','Bet 1'].includes(option)||data.available>=100) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}
 }
 async function openStation(selected){
