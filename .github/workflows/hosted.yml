@@ -1,19 +1,19 @@
-name: Hosted Twin Strike verification
+name: Hosted Video Poker verification
 on:
   push:
-    branches: [feat/twin-strike]
+    branches: [feat/bbt-video-poker]
     paths: ['.github/workflows/hosted.yml']
 permissions:
   contents: read
 jobs:
   external:
-    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Twin Strike passkeys and settlement on eb8d8b9' && github.run_attempt == '1'
+    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Video Poker wallets and settlement on 162d2f1' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4234a304e29f982ac9abb3a387331cdd7949b96c
+          ref: 162d2f1f2a4776d808daa07cee3fcccce9ed6433
           persist-credentials: false
       - name: Install isolated browser
         run: |
@@ -21,7 +21,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify real HTTPS origin with two disposable passkeys
         env:
-          VERIFY_RELEASE: eb8d8b9e716639060c976cde6dd206e5efdaac42
+          VERIFY_RELEASE: 162d2f1f2a4776d808daa07cee3fcccce9ed6433
         run: python production/browser.py
       - name: Verify the live BBT Games round trip and Block Runner
         run: |
