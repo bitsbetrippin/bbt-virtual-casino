@@ -1,11 +1,11 @@
 /* Portrait glass, mirrored rails and the lower physical control shelf. */
 html:has(.forge[open]){overflow:hidden}
 .forge,.forge *{box-sizing:border-box}
-dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:auto;background:#020d10;color:#fff6ce;font:16px Arial,sans-serif;text-align:center;isolation:isolate}
+dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:auto;background:#020d10;color:#fff6ce;font:16px Arial,sans-serif;text-align:center}
 .forge[open]{display:grid;place-items:center}
 .forge::backdrop{background:#020a11}
 .forge:before,.forge:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
-.forge:before{background:url('club-777.jpg') center/cover;filter:hue-rotate(110deg) saturate(.85)}
+.forge:before{background:url('club-777.jpg') center/cover;filter:hue-rotate(110deg) saturate(.85);transform:translateZ(0)}
 .forge:after{background:radial-gradient(ellipse at 50% 41%,#04060711,#02101cb3 82%),linear-gradient(0deg,#000e16c7,transparent 62%)}
 .forge [hidden]{display:none!important}
 .forge button,.forge select{cursor:pointer;appearance:none;border:1px solid #d7ba7866;border-radius:11px;background:#071d22ea;color:#ffedb1;min-width:0;margin:0;padding:0;font:700 14px/1 Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -25,8 +25,8 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
  box-shadow:0 0 0 2px #0c1517,0 0 0 4px #447467,0 0 22px 3px #06edab73,0 0 98px #00eeb437,0 36px 60px #000b}
 .cf-machine:before,.cf-machine:after{content:"";position:absolute;left:.25%;width:.84%;height:91%;top:3%;border-radius:100%;box-shadow:0 0 .7cqw #00ffaa;background:linear-gradient(#074434,#a0fff3 15%,#09ff98 33%,#086760 61%,#a8fff4 89%,#198d65)}
 .cf-machine:after{right:.25%;left:auto}
-.cf-screen{position:absolute;inset:1% 2.25% 1.6%;background:#040d15;border:.45cqw ridge #eaa642;border-radius:3cqw 3cqw 5cqw 5cqw;overflow:hidden;box-shadow:0 0 0 .75cqw #071110,inset 0 0 4cqw #000}
-.cf-prizes{height:13.8%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1.03fr 1fr;gap:.7cqw;padding:.6cqw .7cqw .8cqw;background:repeating-conic-gradient(from 0deg at center,#064733 0deg 5deg,#04221c 6deg 10deg)}
+.cf-screen{position:absolute;inset:1% 2.25% 1.6%;background:#040d15;border:.45cqw ridge #eaa642;border-radius:3cqw 3cqw 5cqw 5cqw;box-shadow:0 0 0 .75cqw #071110,inset 0 0 4cqw #000}
+.cf-prizes{border-radius:2.5cqw 2.5cqw 0 0;height:13.8%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1.03fr 1fr;gap:.7cqw;padding:.6cqw .7cqw .8cqw;background:repeating-conic-gradient(from 0deg at center,#064733 0deg 5deg,#04221c 6deg 10deg)}
 .cf-tier0{--light:#00fea4;--dark:#045340}.cf-tier1{--light:#ff7afd;--dark:#611689}.cf-tier2{--light:#56dcff;--dark:#093997}.cf-tier3{--light:#ff6342;--dark:#97051f}
 .cf-prize{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border-radius:2.1cqw;
  background:radial-gradient(ellipse at 50% 100%,var(--dark),#06091c 101%) padding-box,var(--gilt) border-box;
@@ -43,9 +43,14 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-bloom .cf-valley{height:24%}
 .cf-sky,.cf-weather,.cf-reels,.cf-effects{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .cf-effects{z-index:4}
-.cf-weather,.cf-reels,.cf-effects{will-change:transform}
+.cf-weather,.cf-effects{will-change:transform}
+.cf-machine{isolation:isolate}
 .cf-track{position:absolute;top:0;visibility:hidden;pointer-events:none;width:20.02%;will-change:transform}
-.cf-reels{z-index:-1}
+.cf-reels{z-index:0}
+.cf-track,.cf-divider{z-index:1}
+.cf-valley:before,.cf-valley:after{display:none}
+.cf-bloom .cf-valley:before,.cf-bloom .cf-valley:after{display:grid;place-items:center;position:absolute;inset:0 auto 0 0;width:18%;color:#ffdc66;font:900 4.6cqw Georgia;text-shadow:0 .4cqw #65310c,0 0 1.4cqw #bf7700;content:"5 × 5"}
+.cf-bloom .cf-valley:after{content:attr(data-left);inset:0 0 0 auto;font:900 3cqw/1.2 Arial;white-space:pre-line}
 .cf-effects:not([data-dirty]){visibility:hidden}
 .cf-pot{position:absolute;left:39.064%;top:35.96%;width:34.44%;height:55.13%;pointer-events:none}
 .cf-landscape{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:100%;aspect-ratio:2/1}
@@ -54,14 +59,14 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-ribbon{height:5.9%;padding:0 1.65cqw;display:flex;align-items:center;gap:1.7cqw;background:linear-gradient(#093929,#072620 50%,#02181b 54%,#0b3822);border-block:.45cqw ridge #ffd074;font:700 2.5cqw/1.06 Arial,sans-serif}
 .cf-ribbon [data-ways]{font:900 2.48cqw/1 Georgia,serif;color:#ffda6e;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .cf-ribbon [data-event]{flex:1;border-left:1px solid #e6bb5173;padding-left:.95cqw;color:#fffbdf}
-.cf-field{position:relative;flex:1;isolation:isolate;overflow:hidden;background:#04121d}
+.cf-field{position:relative;flex:1;overflow:hidden;background:#04121d}
 .cf-divider{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 2cqw 2cqw -1cqw #01040cee,inset 0 -2cqw 2cqw -1cqw #01040cee;
  background:linear-gradient(90deg,#eed49291,#995a2073 .85%,#fff19070 1.3%,transparent 1.6%,transparent 99%,#97572a9c 99%) -.2cqw center/20% 100%}
-.cf-banner{position:absolute;inset:22% 0 auto;z-index:2;padding:4.3cqw 1.4cqw;pointer-events:none;
+.cf-banner{position:absolute;inset:22% 0 auto;z-index:3;padding:4.3cqw 1.4cqw;pointer-events:none;
  color:#ffffda;background:linear-gradient(90deg,#01141cdc,#064536f7 40%,#064536f7 60%,#01141ccc);box-shadow:0 1cqw 6cqw #000a;border-block:.7cqw ridge #ffce4f;font-size:3.7cqw;font-weight:700}
 .cf-banner div:first-child,.cf-choice h3{font:900 italic 7.3cqw/.98 Georgia,serif;letter-spacing:-.035em;text-transform:uppercase;color:#ffdb6a;text-shadow:0 .48cqw #7c2805,0 0 1.5cqw #f09000;margin:0 0 2cqw}
 .cf-choice{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:1.7cqw 4cqw;
- background:repeating-conic-gradient(from 34deg at 50% 57%,#0319201c 0deg 9deg,#09201d36 9deg 18deg),radial-gradient(#108467f7,#031121f7 81%);z-index:1}
+ background:repeating-conic-gradient(from 34deg at 50% 57%,#0319201c 0deg 9deg,#09201d36 9deg 18deg),radial-gradient(#108467f7,#031121f7 81%);z-index:2}
 .cf-choice p{margin:0 0 2cqw;font:700 3cqw/1.1 Arial}
 .cf-choice>div{display:grid;grid-template-columns:repeat(3,1fr);gap:1.9cqw;align-items:stretch}
 .cf-choice button{border-radius:2cqw;border:.73cqw solid #ffec96;display:grid;place-items:center;position:relative;
@@ -91,7 +96,7 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
  box-shadow:inset 0 .34cqw 1cqw #fff8c6,0 .54cqw #753809,0 0 2cqw #18e87f9e;
  text-transform:uppercase;letter-spacing:.035em;font:1000 italic 4.6cqw Arial,sans-serif;text-shadow:0 .4cqw .42cqw #003817}
 .cf-spin:disabled{filter:saturate(.6) brightness(.8)}
-.cf-strip{display:flex;align-items:center;justify-content:space-between;height:1.9%;padding:0 4cqw;font:700 1.91cqw/1 Arial;letter-spacing:.06em;color:#cadbd0;background:#03151a}
+.cf-strip{border-radius:0 0 5cqw 5cqw;display:flex;align-items:center;justify-content:space-between;height:1.9%;padding:0 4cqw;font:700 1.91cqw/1 Arial;letter-spacing:.06em;color:#cadbd0;background:#03151a}
 .cf-help{width:min(96vw,640px);max-width:none;max-height:90dvh;overflow:auto;background:linear-gradient(125deg,#112e29,#051820);border:1px solid #f6ce79;border-radius:17px;color:#f5f4da;text-align:left;padding:0 18px 22px;font:15px/1.44 Arial}
 .cf-help::backdrop{background:#000b11d9}
 .cf-hd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#0d2726;color:#ffdb7c;font:bold 25px Georgia;padding:12px 0;z-index:1}
@@ -105,9 +110,10 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
  .cf-banner,.cf-pick button{animation:cf-unfold .39s ease-out}
  .cf-choice button[data-open=false] canvas{animation:cf-bob 2.4s ease-in-out infinite}
  .cf-choice button:nth-child(2n) canvas{animation-delay:-1.2s}
- .cf-moving .cf-prize span{animation:cf-pulse 1.45s ease-in-out infinite alternate}
- .cf-prize:nth-child(odd) span{animation-delay:-.66s}
+ .cf-vault button.cf-show{animation:cf-turn .35s ease-out}
+ .cf-bloom .cf-valley:before,.cf-bloom .cf-valley:after{animation:cf-pulse 1.45s ease-in-out infinite alternate}
 }
+@keyframes cf-turn{from{transform:perspective(42cqw) rotateY(91deg)}to{transform:perspective(42cqw) rotateY(0)}}
 @keyframes cf-pulse{from{opacity:.78}to{opacity:1}}
 @keyframes cf-unfold{0%{opacity:.1;transform:perspective(70cqw) rotateX(68deg) scale(.68)}75%{transform:scale(1.05)}}
 @keyframes cf-bob{50%{transform:translateY(-.7cqw);filter:brightness(1.12)}}

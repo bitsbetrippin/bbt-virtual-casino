@@ -46,7 +46,19 @@ function glimmer(c,x,y,r,angle=0){
  c.fillStyle='#ffffef';c.fill()
  c.restore()
 }
-function tiles(atlas,edge){
+function tiles(source,edge){
+ // Remove the dark backing color as a single texture pass so the original
+ // foil artwork blends continuously into each symbol's own pool of light.
+ const atlas=paint(source.naturalWidth,source.naturalHeight)
+ const raster=atlas.getContext('2d')
+ raster.drawImage(source,0,0)
+ const pixels=raster.getImageData(0,0,atlas.width,atlas.height)
+ const rgba=pixels.data
+ for(let i=0;i<rgba.length;i+=4){
+  const mask=Math.min(1,Math.max(0,(Math.max(rgba[i],rgba[i+1],rgba[i+2])-38)/43))
+  rgba[i+3]=Math.round(255*mask)
+ }
+ raster.putImageData(pixels,0,0)
  const list=[]
  for(let id=0;id<12;id++){
   const cvs=paint(edge)
@@ -313,8 +325,8 @@ export function renderForge(root,art,hit){
    if(p<=0)continue
    const coin=o.kind==='coin',spark=o.kind==='wild'
    const x=(o.r+.5)*200,y=dy+(o.j+.5)*rect.height*scale/board[0].length
-   const a=coin?x:spark?500-172*ratio:dest.x,b=coin?y:spark?92*ratio:dest.y
-   const u=coin?dest.x:x,v=coin?dest.y:y
+   const a=spark?500-172*ratio:x,b=spark?92*ratio:y
+   const u=spark?x:dest.x,v=spark?y:dest.y
    const X=a+(u-a)*p+Math.sin(Math.PI*p)*o.arc,Y=b+(v-b)*p-Math.sin(Math.PI*p)*182
    if(p<1){
     for(let i=1;i<=9;i++){
@@ -331,6 +343,7 @@ export function renderForge(root,art,hit){
    }else if(!o.arrived){
     o.arrived=true
     if(coin&&o.collect)fill=Math.min(12,fill+1)
+    if(o.kind==='seal'&&!spot)spot=now
     if(spark){board[o.r][o.j]=8;drawStill()}
     hit(coin?'coin':'burst')
    }
@@ -371,7 +384,7 @@ export function renderForge(root,art,hit){
  }
  function impact(frame){
   let duration=0
-  if(frame.added.length||frame.coins){
+  if(frame.added.length||frame.coins||frame.keys>=3||frame.hammers>=3){
    const start=performance.now()
    frame.added.forEach(([r,j],i)=>flight.push({r,j,kind:'wild',start:start+i*122,duration:475,arc:170}))
    if(frame.added.length)duration=700
@@ -380,6 +393,13 @@ export function renderForge(root,art,hit){
     if(v===11)flight.push({r,j,kind:'coin',collect:frame.coinPay===0,start:start+duration+k++*82,duration:545,arc:(r-2)*52})
    }))
    if(k)duration+=k*82+550
+   if(frame.keys>=3||frame.hammers>=3){
+    let count=0
+    frame.grid.forEach((col,r)=>col.forEach((v,j)=>{
+     if(v===(frame.keys>=3?10:9))flight.push({r,j,kind:'seal',start:start+duration+count++*92,duration:565,arc:(2-r)*54})
+    }))
+    duration+=count*92+650
+   }
   }
   if(frame.potPay)duration+=470
   if(!duration){reveal(frame);return}

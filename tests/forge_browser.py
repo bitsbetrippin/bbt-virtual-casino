@@ -57,6 +57,7 @@ with sync_playwright() as p:
     assert page.locator('.cf-track:visible').count()==0
     page.set_viewport_size({'width':540,'height':1024})
     click('Paytable')
+    expect(page.locator('[data-rules]')).to_contain_text('fps average')
     expect(page.locator('.cf-pays canvas')).to_have_count(8)
     click('Close')
     for demo in ['Strike','Pot','Bloom','Blaze','Gale','Mini','Minor','Major','Grand']:
@@ -92,5 +93,17 @@ with sync_playwright() as p:
                 if page.locator('.cf-choice').is_hidden():break
             expect(page.locator('[data-event]')).to_contain_text(demo+' jackpot')
         print('Path verified',demo,flush=True)
+    if os.getenv('FORGE_REVIEW'):
+        page.emulate_media(reduced_motion='no-preference')
+        page.set_viewport_size({'width':2160,'height':3840})
+        click('Reset demo')
+        # Profile layer costs separately from the full-cabinet measurements.
+        for label,css in [('no sky','.cf-weather'),('bare reels','.cf-divider,.cf-effects,.cf-weather,.cf-sky,.cf-pot,.forge:before,.forge:after')]:
+            style=page.add_style_tag(content=css+'{visibility:hidden!important}')
+            click('Spin')
+            settled()
+            print('Layer probe only',label,root.get_attribute('data-fps'),flush=True)
+            style.evaluate('el=>el.remove()')
+            click('Reset demo')
     assert not errors
     browser.close()

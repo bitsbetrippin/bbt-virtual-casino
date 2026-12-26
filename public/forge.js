@@ -148,6 +148,7 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
     button.append(seal)
    }else{
     button.textContent=tiers[tier];button.className='cf-tier'+tier
+    if(data.move==='Rune'+j)button.classList.add('cf-show')
    }
    button.onclick=()=>act((vault?'Rune':'Pick')+j)
    group.append(button)
@@ -157,6 +158,7 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
  function describe(){
   const f=data.frame,net=data.total-data.stake
   boardText()
+  if(data.mode==='Bloom')q('.cf-valley').dataset.left=data.remaining?'FREE\n'+data.remaining+' LEFT':'DONE'
   const detail=data.jackpot!=null?tiers[data.jackpot]+' jackpot':f.strike?'Lucky Strike':f.potPay?'Full pot':
    data.mode?data.mode:f.wins.length?f.wins.reduce((s,w)=>s+w.ways,0)+' winning ways':'No payout'
   event.textContent=detail+' · '+(pending()?'Spin paid '+rate(f.credits):'Net '+(net>0?'+':'')+credits(net))
@@ -193,6 +195,7 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
    if(isRoll){
     root.classList.add('cf-moving')
     q('.cf-scene').classList.toggle('cf-bloom',bloom)
+    if(bloom)q('.cf-valley').dataset.left='FREE\n'+(data.awarded-data.remaining+1)+' / '+data.awarded
     q('[data-ways]').textContent=bloom?'3,125 ways':'1,024 ways'
     event.textContent=opening?'Forging · '+credits(cost())+' bbtUSD':data.mode+' · Free game '+(data.awarded-data.remaining+1)+' of '+data.awarded
    }
@@ -277,6 +280,11 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
     q('.cf-guide').append(row)
    }
   })
+  if(demo&&root.dataset.fps){
+   const diagnostic=document.createElement('p')
+   diagnostic.textContent='Last animated spin · '+root.dataset.fps+' fps average · '+root.dataset.gap+' ms longest frame interval. Measured with browser animation callbacks.'
+   target.append(diagnostic)
+  }
   info.showModal()
   info.scrollTop=0
  }
