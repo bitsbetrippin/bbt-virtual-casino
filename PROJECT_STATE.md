@@ -1,8 +1,21 @@
-# BBT Virtual Casino v0.2.0-alpha.9
+# BBT Virtual Casino v0.2.0-alpha.10
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24, npm ci --ignore-scripts and npm test for 31 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+## Live release · December 25, 2026 Central time
 
-## Design and handoff
+[BBT Games](https://bitsbetrippin.io/games.html) links to [Orbital Casino](https://casino.bitsbetrippin.io/). The production Worker uses [d8afb86](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/d8afb86bbb5321b86f731152f6dd09b4b9c7b43d). PR #11 remains stacked on #10. The existing public D1 schema is current. The static preview, Access staging and localhost practice each retain separate entry points.
+
+- **Sign-in** uses a passkey with user verification, a revocable eight-hour session and one grant of 5,000 fictional bbtUSD per account. There is no cash value, payment, transfer or prize. Read [public player operations](docs/PUBLIC-PLAYER.md) for account limits and recovery.
+- **Validation** passed in [Foundation](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907988), [isolated HTTPS](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907970) and [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51888298898). The hosted run used two virtual passkeys, one per viewport. It exercised each of the 18 stations twice. The D1 audit found 60 matched reservation and receipt pairs, 92 actions, two grants and no open hands or active sessions at test completion.
+- **Website** PR #1 merged at 82e4e81 after hosted validation. Cloudflare Workers Builds succeeded. The post-build browser check followed the link in both directions and confirmed Block Runner still advances. The card was already visible before the source merge.
+- **Rollback** withdraw the Games card, restore the preceding play-disabled Worker, verify the health response and preserve all D1 data. See [release checks](docs/ALPHA10-RELEASE.md).
+
+For development, use Node 24 with npm ci --ignore-scripts and npm test. See the production operations guide for the separate bundle. Do not run hosted acceptance as a routine test. It writes durable fictional transactions.
+
+## Historical engineering notes
+
+The milestones below record earlier states. The current release status above supersedes their pending work and draft-link guidance.
+
+### Initial design and handoff
 
 Orbit is a navigation study. The artwork is original AI-generated concept art converted to WebP. Twelve interactive areas group 18 planned stations. The default entry point has no accounts or playable bets. Final art needs a native 4K pass and distinct physical stations.
 
@@ -62,3 +75,34 @@ Stacks on PR 8. New practice rounds use floor-v3. One equal-rank split per openi
 ## Alpha 9 · Cabinets, Challenge and private staging preparation
 
 Stacks on PR 9. See docs/BBT-GAMES.md for the artwork map, fixed-limit opponent and Access configuration. The staging preview uses jose with a locked dependency and no DB binding. No deployment or DNS changes. Test with npm ci --ignore-scripts then npm test, python3 race.py and bash check-practice.sh. Keep the website draft on hold pending real hosting and access verification. Hosted player accounts are still separate work.
+
+## Alpha 10 · Access player pilot
+
+Stacks on PR 10. Shared round settlement moved to rounds.js. Staging can opt in to verified profiles and separate D1 storage. The committed configuration remains preview-only. The test suite uses synthetic users and isolated data. See docs/BBT-GAMES.md for restricted rollout and rollback. No remote changes. Remaining work includes approved staging provisioning, real Access policy checks, rate limits, monitoring and backup recovery. Keep the BBT Games link in draft.
+
+## Alpha 10 · Production schema review
+
+Starting revision 0901855 on PR #11. The public release uses WebAuthn passkeys
+with a verified assertion before activation. No player email or practice key
+is required. The reviewed production migration list is in production/migrations.json.
+It includes the shared active-hand journal (0005) and excludes the obsolete
+spin table (0004) and local keys and sessions (0006). Test with
+`node --test production/schema.test.js`. The CI dependency resolution step
+collects a public package lock for review. This checkpoint changes no hosted
+route, identity or database. Revert the code alone to withdraw the proposal.
+
+## Alpha 10 · Public player implementation
+
+The production entry is production/entry.js. It shares the server-side game
+engine, existing registration trigger and append-only wallet. It accepts
+neither Access assertions nor local keys. A user-verified passkey assertion
+is required even for the first session. A profile creates one grant.
+The browser can recover a hand after sign-out. Retrying a request with
+different game parameters now fails on the public service.
+
+Local checks cover schema, session lifecycle, origin, rate control, ledger
+and request conflicts. CI builds from the locked production dependencies
+and runs production/browser.py on localhost with disposable virtual
+authenticators. A local pass is insufficient to publish the Games link.
+At this implementation checkpoint, release was pending. Disable public play or restore the prior compatible code
+to roll back. Retain all credentials, hands and ledger records.

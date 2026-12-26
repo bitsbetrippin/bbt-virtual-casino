@@ -1,0 +1,7 @@
+[
+  "migrations/0001.sql",
+  "migrations/0002_wallet.sql",
+  "migrations/0003_activation.sql",
+  "migrations/0005_practice_rounds.sql",
+  "production/0007_passkeys.sql"
+]

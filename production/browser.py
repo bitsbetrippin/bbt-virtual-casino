@@ -1,0 +1,217 @@
+"""Exercise only isolated, disposable passkeys. Defaults to the loopback fixture."""
+import os, uuid
+from playwright.sync_api import sync_playwright, expect
+
+build=os.getenv('VERIFY_RELEASE','local')
+live=build!='local'
+origin='https://casino.bitsbetrippin.io' if live else 'https://localhost:8443'
+if live and (len(build)!=40 or any(c not in '0123456789abcdef' for c in build)):
+    raise ValueError('Expected a release commit')
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    owners=[]
+    for width in (1440,390):
+        context=browser.new_context(viewport={'width':width,'height':860},
+            is_mobile=width==390, has_touch=width==390,ignore_https_errors=not live)
+        page=context.new_page()
+        page.set_default_timeout(14000)
+        client=context.new_cdp_session(page)
+        client.send('WebAuthn.enable')
+        client.send('WebAuthn.addVirtualAuthenticator',{'options':{
+            'protocol':'ctap2','ctap2Version':'ctap2_1','transport':'internal',
+            'hasResidentKey':True,'hasUserVerification':True,
+            'isUserVerified':True,'automaticPresenceSimulation':True}})
+        def click(name):
+            page.get_by_role('button',name=name,exact=True).click()
+        def ready():
+            page.wait_for_selector('#actions button')
+        def api(path, body=None, extra=None):
+            headers={'X-Casino':'1','Origin':origin,**(extra or {})}
+            if body is None: return context.request.get(origin+'/api/'+path,headers=headers)
+            return context.request.post(origin+'/api/'+path,headers=headers,data=body)
+        info=api('health').json()
+        assert info['play'] and info['identity']=='passkey' and info['build']==build
+        assert api('practice').status==404 and api('game/profile').status==401
+        assert context.request.get(origin+'/practice.toml').status==404
+        assert context.request.get(origin+'/profile.js').status==404
+        assert api('auth/options',{'action':'login'},{'Origin':'https://other.invalid'}).status==403
+        print(width,'verified release, anonymous boundary and origin',flush=True)
+        response=page.goto(origin+'/')
+        assert response.ok and page.url==origin+'/'
+        assert 'frame-ancestors' in response.headers['content-security-policy']
+        assert page.locator('header a').get_attribute('href')=='https://bitsbetrippin.io/games.html'
+        assert page.evaluate('async()=>{const i=document.querySelector("main img");await i.decode();return i.naturalWidth>0}')
+        assert page.locator('#secret').count()==0
+        def assertion():
+            with page.expect_response(lambda r:r.url==origin+'/api/auth/finish') as result:
+                click('Sign in with passkey')
+            assert result.value.ok, result.value.status
+        click('Join / Sign in')
+        with page.expect_response(lambda r:r.url==origin+'/api/auth/finish') as creation:
+            click('Create a passkey')
+        assert creation.value.ok, creation.value.status
+        expect(page.locator('.profile [role=status]')).to_contain_text('Passkey saved')
+        assert api('game/profile').status==401
+        assertion()
+        page.locator('#alias').fill('Release Test')
+        page.locator('#reduce').check()
+        click('Create player')
+        expect(page.locator('#player')).to_have_text('Release Test')
+        expect(page.locator('body')).to_have_class('quiet')
+        owner=api('game/profile').json()['id']
+        assert owner not in owners
+        owners.append(owner)
+        headers={'X-Player':owner}
+        def wallet():
+            response=api('game',extra=headers)
+            assert response.ok, response.status
+            return response.json()
+        assert wallet()=={'available':500000,'active':None}
+        again=api('game/profile',{'op':'register','owner':owner,'name':'Unused'})
+        assert again.ok and again.json()['name']=='Release Test' and wallet()['available']==500000
+        assert api('game',extra={'X-Player':owners[0] if len(owners)>1 else 'unrelated'}).status==409
+        assert api('game/profile',{'op':'save','owner':'unrelated','name':'Other'}).status==409
+        click('Release Test')
+        page.locator('#alias').fill('Release Verified')
+        click('Save profile')
+        expect(page.locator('#player')).to_have_text('Release Verified')
+        print(width,'credential verified, profile edited, grant once and wallet isolated',flush=True)
+        def logout():
+            token=next(c for c in context.cookies() if c['name']=='__Host-orbit-session')
+            assert token['httpOnly'] and token['secure'] and token['sameSite']=='Strict' and token['path']=='/'
+            assert '__Host-orbit' not in page.evaluate('document.cookie')
+            click('Release Verified')
+            click('Sign out')
+            expect(page.locator('#player')).to_have_text('Join / Sign in')
+            assert api('game/profile').status==401
+            assert api('game/profile',extra={'Cookie':token['name']+'='+token['value']}).status==401
+        def play(body,key=None):
+            return api('game',body,{**headers,'Idempotency-Key':key or str(uuid.uuid4())})
+        initial=play({'id':'10-0','step':0,'action':'Deal'}).json()
+        assert initial['available']==499900 and initial['round']
+        logout()
+        click('Join / Sign in')
+        assertion()
+        click('Resume Jacks or Better')
+        ready()
+        assert api('game/profile').json()['id']==owner
+        assert wallet()['active']['round']==initial['round']
+        click('Draw')
+        ready()
+        assert wallet()['active'] is None
+        click('Floor')
+        key=str(uuid.uuid4())
+        request={'id':'0-0','step':0,'action':'Spin'}
+        before=wallet()['available']
+        first=play(request,key).json()
+        assert first['available']==before-100+first['gross']
+        assert first==play(request,key).json()
+        assert play({**request,'id':'0-1'},key).status==409
+        assert wallet()['available']==first['available']
+        print(width,'sign-out revoked, signed back in, open hand restored, retries reconciled',flush=True)
+        last=[None]
+        def receipt(response):
+            if response.url==origin+'/api/game' and response.request.method=='POST' and response.ok:
+                last[0]=response.json()
+        page.on('response',receipt)
+        for i in range(18):
+            if width==1440:
+                page.locator('#all').click()
+                item=page.locator('li button').nth(i)
+            else:
+                zone=[0,0,0,1,1,1,2,3,4,5,6,7,8,9,9,10,10,11][i]
+                page.locator('.pin').nth(zone).click()
+                item=page.locator('li button').nth([0,1,2,0,1,2,0,0,0,0,0,0,0,0,1,0,1,0][i])
+            title=item.inner_text().split(' / ')[-1]
+            item.click()
+            ready()
+            assert page.locator('#title').inner_text()==title
+            balance=wallet()['available']
+            click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
+            ready()
+            if i==0:
+                assert page.evaluate('''async()=>{const a=new Image();a.src="cabinets.webp";await a.decode();return a.naturalWidth===1024}''')
+            if i in (6,7):
+                balance=wallet()['available']
+                page.get_by_label("Bet type").select_option("Corner")
+                page.get_by_label("Selection",exact=True).select_option("Corner 1/2/4/5")
+                click("Place bet")
+                ready()
+                expect(page.locator("#message")).to_contain_text("Corner 1/2/4/5")
+            if i==13:
+                click('Bet 1')
+                ready()
+                expect(page.locator('#message')).to_contain_text('Pot 4 bbtUSD')
+                credits=page.locator('#balance').inner_text()
+                page.reload()
+                click('Resume '+title)
+                ready()
+                expect(page.locator('#message')).to_contain_text('Flop')
+                expect(page.locator('#balance')).to_have_text(credits)
+            if i>=15:
+                cards=page.locator('#table button')
+                expect(cards).to_have_count(5)
+                expect(page.locator('#table [aria-pressed=true]')).to_have_count(0)
+                hand=cards.all_inner_texts()
+                cards.first.click()
+                cards.last.click()
+                credits=page.locator('#balance').inner_text()
+                page.reload()
+                click('Resume '+title)
+                ready()
+                assert page.locator('#title').inner_text()==title
+                assert cards.all_inner_texts()==hand
+                assert page.locator('#balance').inner_text()==credits
+                assert page.locator('#table [aria-pressed=true]').all_inner_texts()==[hand[0],hand[4]]
+                click('Draw')
+                ready()
+            for _ in range(100):
+                if any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
+                click('Stand' if i<12 else 'Roll' if i==12 else 'Check')
+                ready()
+            else: raise AssertionError(title)
+            if i==12:
+                balance=wallet()['available']
+                click("Field")
+                ready()
+                expect(page.locator("#message")).to_contain_text("Field")
+            if i==13:
+                balance=wallet()['available']
+                click('Challenge')
+                ready()
+                for street in range(4):
+                    opts=page.locator('#actions button').all_inner_texts()
+                    click('Raise 2' if 'Raise 2' in opts else 'Check')
+                    ready()
+                expect(page.locator('#message')).to_contain_text('Showdown')
+            assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
+            assert last[0] and 'gross' in last[0]
+            assert last[0]['available'] == balance - last[0].get('stake',100) + last[0]['gross']
+            assert wallet()['active'] is None and wallet()['available']==last[0]['available']
+            print(width,title,'settled',flush=True)
+            click('Floor')
+            expect(page.locator('.cabinet')).not_to_be_visible()
+        page.remove_listener('response',receipt)
+        # Simulate a lost response after the Worker already settled a spin.
+        click('Play Classic 777')
+        ready()
+        settled=[]
+        def disconnect(route):
+            response=route.fetch()
+            assert response.ok
+            settled.append(response.json())
+            route.abort()
+        page.route('**/api/game',disconnect,times=1)
+        click('Spin')
+        expect(page.locator('#message')).to_contain_text('interrupted')
+        page.reload()
+        click('Recover last play')
+        ready()
+        assert page.locator('#balance').inner_text()==f"{settled[0]['available']/100:,.2f} bbtUSD"
+        assert page.evaluate("key=>localStorage.getItem('bbt.floor.pending.'+key)",owner) is None
+        print(width,'settled spin recovered',flush=True)
+        click('Floor')
+        logout()
+        print(width,'all 18 complete, signed out',flush=True)
+        context.close()
+    browser.close()
