@@ -66,3 +66,14 @@ Stacks on PR 9. See docs/BBT-GAMES.md for the artwork map, fixed-limit opponent 
 ## Alpha 10 · Access player pilot
 
 Stacks on PR 10. Shared round settlement moved to rounds.js. Staging can opt in to verified profiles and separate D1 storage. The committed configuration remains preview-only. The test suite uses synthetic users and isolated data. See docs/BBT-GAMES.md for restricted rollout and rollback. No remote changes. Remaining work includes approved staging provisioning, real Access policy checks, rate limits, monitoring and backup recovery. Keep the BBT Games link in draft.
+
+## Alpha 10 · Production schema review
+
+Starting revision 0901855 on PR #11. The public release uses WebAuthn passkeys
+with a verified assertion before activation. No player email or practice key
+is required. The reviewed production migration list is in production/migrations.json.
+It includes the shared active-hand journal (0005) and excludes the obsolete
+spin table (0004) and local keys and sessions (0006). Test with
+`node --test production/schema.test.js`. The CI dependency resolution step
+collects a public package lock for review. This checkpoint changes no hosted
+route, identity or database. Revert the code alone to withdraw the proposal.

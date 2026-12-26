@@ -1,0 +1,23 @@
+name: Public player
+on:
+  push:
+    branches: [feat/access-player-pilot]
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test production/schema.test.js
+      - name: Resolve public worker dependency lock for review
+        working-directory: production
+        run: |
+          npm install --ignore-scripts --package-lock-only --no-fund --no-audit
+          node -e "console.log('LOCK_JSON ' + JSON.stringify(require('./package-lock.json')))"
