@@ -51,7 +51,7 @@ jobs:
       - name: Review synthetic cabinet images
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-cloverforge'
         run: |
-          for w in desktop phone pick bloom vault; do
+          for w in desktop phone portrait pick bloom vault; do
             img="production/dist/cabinet-$w.jpg"
             if [ -f "$img" ]; then base64 -w 3000 "$img" | sed "s/^/CABINET_$w /"; fi
           done

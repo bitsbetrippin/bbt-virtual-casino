@@ -173,7 +173,15 @@ export function renderForge(root,art,hit){
  let flight=[],lamps=[],spot=null
  const skyFx=get('.cf-weather'),cauldron=get('.cf-pot')
  const reels=wheels.getContext('2d',{alpha:false})
- let shown=-1,motionWidth=2160
+ let shown=-1
+ const strips=Array.from({length:5},(_,r)=>{
+  const c=paint(1)
+  c.setAttribute('aria-hidden','true')
+  c.className='cf-track'
+  c.style.left=(r*20)+'%'
+  wheels.before(c)
+  return c
+ })
  const setSize=(el,max)=>{
   const w=Math.min(max,Math.ceil(el.clientWidth*devicePixelRatio))
   const h=Math.ceil(w*el.clientHeight/Math.max(1,el.clientWidth))
@@ -188,34 +196,57 @@ export function renderForge(root,art,hit){
   if(quiet())atmosphere(0)
  }
  new ResizeObserver(resize).observe(wheels)
- // Each column uses a repeatable decorative belt while the server is pending.
- // When the receipt arrives, enqueue its exact cells above the visible window.
- function drawColumn(col,offset,items,rows,glow){
-  const ctx=reels,w=wheels.width/5,h=wheels.height/rows
-  const x=Math.floor(col*w),cw=Math.ceil(w)
-  ctx.save();ctx.beginPath();ctx.rect(x,0,cw,wheels.height);ctx.clip()
-  ctx.fillStyle='#061422';ctx.fillRect(x,0,cw,wheels.height)
-  const first=Math.floor(offset)
-  for(let j=-1;j<=rows;j++){
-   const id=items(j-first)
-   const y=Math.round((j+offset-first)*h)
-   if(y>=wheels.height||y+h<=0||id===undefined)continue
-   // Subtle depth falloff under the curved top and bottom lips.
-   const size=Math.round(Math.min(h,w)*.993)
-   ctx.drawImage(art.emblems[id],x+Math.round((cw-size)/2),y+Math.round((h-size)/2),size,size)
-   if(glow?.has(j)){
-    ctx.strokeStyle='#fff28b';ctx.lineWidth=Math.max(1,w*.024)
-    ctx.beginPath();ctx.roundRect(x+w*.04,y+h*.03,w*.92,h*.94,h*.12);ctx.stroke()
-   }
-   ctx.fillStyle='#ffdc9050';ctx.fillRect(x,y,cw,1)
+ function face(ctx,id,x,y,w,h,highlight=false){
+  ctx.fillStyle='#061422';ctx.fillRect(x,y,w,h)
+  const size=Math.round(Math.min(h,w)*.993)
+  ctx.drawImage(art.emblems[id],x+Math.round((w-size)/2),y+Math.round((h-size)/2),size,size)
+  if(highlight){
+   ctx.strokeStyle='#fff28b';ctx.lineWidth=Math.max(1,w*.024)
+   ctx.beginPath();ctx.roundRect(x+w*.04,y+h*.03,w*.92,h*.94,h*.12);ctx.stroke()
   }
-  ctx.restore()
+  ctx.fillStyle='#ffdc9050';ctx.fillRect(x,y,w,1)
  }
  function drawStill(){
-  const rows=board[0].length
-  board.forEach((c,i)=>drawColumn(i,0,j=>c[j],rows,lamps[i]))
+  const w=wheels.width/5,h=wheels.height/board[0].length
+  board.forEach((col,r)=>col.forEach((id,j)=>face(reels,id,
+   Math.floor(r*w),Math.floor(j*h),Math.ceil(w),Math.ceil(h),lamps[r]?.has(j))))
   painted=true
  }
+ // Composite strips in the browser. Each has a repeatable middle, the
+ // previous stop at the bottom and room above for the exact server stop.
+ const belt=[5,6,0,2,11,4,1,7,9,6,3,8,5,10,7,2]
+ const wrap=(x,rows)=>x<rows?x:rows+(x-rows)%belt.length
+ function motion(rows){
+  const origin=belt.length+2*rows+3,length=origin+rows
+  const w=Math.min(224,Math.ceil(wheels.width/5)),h=Math.round(w*(rows===5?.885:.906))
+  return strips.map((strip,r)=>{
+   const ctx=strip.getContext('2d',{alpha:false})
+   const tile=(j,id)=>face(ctx,id,0,h*(j+origin),w,h)
+   const filler=j=>belt[Math.abs(j*7+r*3)%belt.length]
+   const translate=offset=>strip.style.transform='translate3d(0,'+((offset-origin)*100/length)+'%,0)'
+   if(strip.width!==w||strip.height!==h*length){
+    strip.width=w;strip.height=h*length;strip.style.height=(length*100/rows)+'%'
+    for(let j=-origin;j<0;j++)tile(j,filler(j))
+   }else if(strip.stop){
+    for(let j=0;j<rows;j++)tile(j-strip.stop,filler(j-strip.stop))
+   }
+   strip.stop=0
+   for(let j=0;j<rows;j++)tile(j,board[r][j]??filler(j))
+   translate(0)
+   strip.style.visibility='visible'
+   return (offset,stop,frame)=>{
+    if(stop&&!strip.stop){
+     strip.stop=stop
+     frame.grid[r].forEach((id,j)=>{
+      const cell=frame.added.find(([col,row])=>col===r&&row===j)
+      tile(j-stop,cell?cell[2]:id)
+     })
+    }
+    translate(offset)
+   }
+  })
+ }
+ function hideStrips(){for(const s of strips)s.style.visibility='hidden'}
  function atmosphere(t){
   const c=skyFx.getContext('2d')
   c.setTransform(skyFx.width/1774,0,0,skyFx.height/887,0,0)
@@ -370,48 +401,32 @@ export function renderForge(root,art,hit){
     const data=await promise;reveal(data.frame);return data
    }
    const t0=performance.now(),landed=[false,false,false,false,false]
-   const old=board
-   let data,failed,readyAt,first,previous,frames=0,longest=0,late=0
-   // Keep the normal framebuffer native. If several early callbacks miss
-   // two refreshes, sample only the moving reels at a smaller resolution.
-   setSize(wheels,motionWidth)
+   const move=motion(rows)
+   let data,failed,readyAt,first,previous,frames=0,longest=0
    promise.then(v=>{data=v;readyAt=performance.now()-t0},e=>{failed=e})
    await new Promise((resolve,reject)=>{
     spin=now=>{
      try{
       if(failed)throw failed
       first??=now
-      if(previous){
-       longest=Math.max(longest,now-previous)
-       if(now-previous>30&&++late===2&&wheels.width>1120&&now-t0<850){
-        motionWidth=1080
-        setSize(wheels,motionWidth)
-       }
-      }
+      if(previous)longest=Math.max(longest,now-previous)
       previous=now;frames++
       const time=now-t0,ramp=144,v=fast?.024:.021
       for(let r=0;r<5;r++)if(!landed[r]){
        const t=Math.max(0,time-r*34)
        const brake=Math.max((fast?417:612)+r*(fast?81:114),readyAt??Infinity)
        const duration=fast?436:559
-       const d0=v*(brake-ramp/2),end=Math.ceil(d0)+rows+2
+       const d0=wrap(v*(brake-ramp/2),rows),end=Math.ceil(d0)+rows+2
        const f=cap((t-brake)/duration)
-       let offset=t<ramp?v*t*t/(2*ramp):v*(t-ramp/2)
+       let offset=wrap(t<ramp?v*t*t/(2*ramp):v*(t-ramp/2),rows)
        if(t>=brake)offset=d0+(end-d0)*f*f*(3-2*f)+v*duration*f*(1-f)**2
        if(f===1)offset+=.052*Math.sin(cap((t-brake-duration)/115)*Math.PI)
        if(t>=brake+duration+115){
         landed[r]=true;offset=end;hit('stop')
        }
-       drawColumn(r,offset,j=>{
-        if(data&&j+end>=0&&j+end<rows){
-         const cell=data.frame.added.find(([col,row])=>col===r&&row===j+end)
-         return cell?cell[2]:data.frame.grid[r][j+end]
-        }
-        return old[r][j]??[5,6,0,2,11,4,1,7,9,6,3,8,5,10,7,2][Math.abs(j*7+r*3)%16]
-       },rows)
+       move[r](offset,t>=brake?end:0,data?.frame)
       }
       if(landed.every(Boolean)){
-       if(longest<25)motionWidth=2160
        spin=null
        root.dataset.fps=((frames-1)*1000/Math.max(1,now-first)).toFixed(1)
        root.dataset.gap=longest.toFixed(1)
@@ -423,10 +438,10 @@ export function renderForge(root,art,hit){
    board=data.frame.grid.map(c=>c.slice())
    for(const [r,row,old] of data.frame.added)board[r][row]=old
    fill=data.frame.oldPot
-   setSize(wheels,2160);drawStill()
+   setSize(wheels,2160);drawStill();hideStrips()
    await impact(data.frame)
    return data
-  }finally{active=false}
+  }finally{active=false;hideStrips()}
  }
  return {roll,
   open(frame,count){
@@ -441,6 +456,7 @@ export function renderForge(root,art,hit){
   close(){
    visible=false;cancelAnimationFrame(raf);raf=0;spot=null;flight=[]
    fx.getContext('2d').reset()
+   for(const s of strips)s.width=s.height=1
   }
  }
 }

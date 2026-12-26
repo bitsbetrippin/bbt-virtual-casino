@@ -43,12 +43,18 @@ with sync_playwright() as p:
         print('Viewport',w,dims,flush=True)
         assert dims[0]==dims[1] and dims[2]+1>=dims[3] and len(dims)==4,dims
         if w==390:capture('phone')
+        if w==768:capture('portrait')
     # Let the new viewport's resize observer and static landscape settle.
     page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(0))))')
     click('Spin')
     settled()
     assert float(root.get_attribute('data-fps'))>0
     print('UHD callback fps',root.get_attribute('data-fps'),'peak gap',root.get_attribute('data-gap'),flush=True)
+    click('Reset demo')
+    click('Spin')
+    settled()
+    print('Second UHD callback fps',root.get_attribute('data-fps'),'peak gap',root.get_attribute('data-gap'),flush=True)
+    assert page.locator('.cf-track:visible').count()==0
     page.set_viewport_size({'width':540,'height':1024})
     click('Paytable')
     expect(page.locator('.cf-pays canvas')).to_have_count(8)

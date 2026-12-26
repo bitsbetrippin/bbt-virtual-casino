@@ -44,6 +44,9 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-sky,.cf-weather,.cf-reels,.cf-effects{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .cf-effects{z-index:4}
 .cf-weather,.cf-reels,.cf-effects{will-change:transform}
+.cf-track{position:absolute;top:0;visibility:hidden;pointer-events:none;width:20.02%;will-change:transform}
+.cf-reels{z-index:-1}
+.cf-effects:not([data-dirty]){visibility:hidden}
 .cf-pot{position:absolute;left:39.064%;top:35.96%;width:34.44%;height:55.13%;pointer-events:none}
 .cf-landscape{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:100%;aspect-ratio:2/1}
 .cf-bloom .cf-landscape{width:auto;box-shadow:0 0 7cqw 3cqw #03171a}
@@ -105,7 +108,7 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
  .cf-moving .cf-prize span{animation:cf-pulse 1.45s ease-in-out infinite alternate}
  .cf-prize:nth-child(odd) span{animation-delay:-.66s}
 }
-@keyframes cf-pulse{to{filter:brightness(1.23)}}
+@keyframes cf-pulse{from{opacity:.78}to{opacity:1}}
 @keyframes cf-unfold{0%{opacity:.1;transform:perspective(70cqw) rotateX(68deg) scale(.68)}75%{transform:scale(1.05)}}
 @keyframes cf-bob{50%{transform:translateY(-.7cqw);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.cf-valley{transition:none}}
