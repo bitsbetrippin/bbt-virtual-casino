@@ -1,6 +1,12 @@
-# BBT Virtual Casino v0.2.0-alpha.14
+# BBT Virtual Casino v0.2.0-alpha.15
 
 ## Live release · December 26, 2026 Central time
+
+[BBT Blackjack](docs/BLACKJACK.md) is live at [Orbital Casino](https://casino.bitsbetrippin.io/). Choose **All 21 stations** and select a seven-deck table or Single deck. Every occupied spot draws on the signed-in player's existing fictional bbtUSD balance.
+
+[PR #16](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/16) is stacked on #15. [Release 4b9b206](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/4b9b2069238b8416dc82778aa69e79d57ddcdec8) runs on Worker 9a116709. The [public passkey checks](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52012412681) and [foundation suite](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/52012412641) passed. The hosted workflow pins this release and exercises two isolated wallets, both viewports, all stations and the BBT Games route. See PR #16 for results. No migrations. Drain active v2 hands before returning to Alpha 14 with its paired assets. Preserve D1.
+
+## Prior release · Alpha 14
 
 [BBT Video Poker](docs/VIDEO-POKER.md) is live at [Orbital Casino](https://casino.bitsbetrippin.io/). Open **All 21 stations** and choose Jacks or Better, Deuces Wild or Double Bonus Poker. Each uses the existing fictional bbtUSD wallet. Select a coin value and one to five credits before dealing.
 

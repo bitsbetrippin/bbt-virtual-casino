@@ -1,7 +1,7 @@
 name: Public player
 on:
   push:
-    branches: [feat/access-player-pilot, feat/bbt-classic-777, feat/bbt-cloverforge, feat/twin-strike, main]
+    branches: [feat/access-player-pilot, feat/bbt-classic-777, feat/bbt-cloverforge, feat/twin-strike, feat/bbt-blackjack, main]
     paths:
       - 'production/**'
       - 'public/**'

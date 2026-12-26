@@ -44,7 +44,7 @@ function setLaunch(active){
  launch.textContent=target?'Resume '+target.name:'Play Classic 777'
 }
 async function wallet(pots=false){
- const res=await fetch(api+(pots==='twin'?'?pots=twin':pots?'?pots=forge':''),{headers})
+ const res=await fetch(api+(typeof pots==='string'&&pots.startsWith('shoe=')?'?'+pots:pots==='twin'?'?pots=twin':pots?'?pots=forge':''),{headers})
  if(publicPlay&&res.status===401) location.reload()
  if(!res.ok) throw Error('Wallet unavailable')
  return res.json()
@@ -139,7 +139,20 @@ async function openStation(selected){
   if(data.active?.id==='0-3'&&!data.pots)data=await wallet(true)
   data=data.active?{...data.active,available:data.available,pots:data.pots}:data
   station=stations.find(s=>s.id===data.id)||selected
-  if(station.zone==='Video poker'){
+  if(station.zone==='Blackjack'&&(!data.round||data.table)){
+   const readShoe=id=>wallet('shoe='+id)
+   const [{mountBlackjack},snapshot]=await Promise.all([import('./blackjack.js'),readShoe(station.id)])
+   if(!cabinet.open)return
+   if(snapshot.active?.round!==(data.actions?data.round:undefined)||snapshot.active&&snapshot.active.step!==data.step)throw Error('Wallet changed')
+   data.available=snapshot.available
+   await mountBlackjack({id:station.id,data,remaining:snapshot.remaining,readShoe,submit:move=>{
+    const request={...move,key:crypto.randomUUID()}
+    localStorage.setItem(pending,JSON.stringify(request))
+    return post(request)
+   }})
+   cabinet.close()
+   window.removeEventListener('focus',refreshLaunch)
+  }else if(station.zone==='Video poker'){
    const {mountPoker}=await import('./poker.js')
    if(!cabinet.open)return
    mountPoker(cabinet,{id:station.id,data,holdsKey,exit:refreshLaunch,submit:move=>{
