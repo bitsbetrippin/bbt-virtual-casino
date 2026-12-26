@@ -98,7 +98,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':2160,'height':3840})
         click('Reset demo')
         # Profile layer costs separately from the full-cabinet measurements.
-        for label,css in [('no sky','.cf-weather'),('bare reels','.cf-divider,.cf-effects,.cf-weather,.cf-sky,.cf-pot,.forge:before,.forge:after')]:
+        for label,css in [('no weather','.cf-weather'),('no backdrop','.forge:before'),('bare reels','.cf-effects,.cf-weather,.cf-sky,.cf-pot,.forge:before')]:
             style=page.add_style_tag(content=css+'{visibility:hidden!important}')
             click('Spin')
             settled()

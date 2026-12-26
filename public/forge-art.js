@@ -216,6 +216,10 @@ export function renderForge(root,art,hit){
    ctx.strokeStyle='#fff28b';ctx.lineWidth=Math.max(1,w*.024)
    ctx.beginPath();ctx.roundRect(x+w*.04,y+h*.03,w*.92,h*.94,h*.12);ctx.stroke()
   }
+  // The narrow brass dividers travel with the opaque strips. Keeping
+  // these here avoids a transparent, full-size overdraw on every frame.
+  ctx.fillStyle='#674628';ctx.fillRect(x,y,Math.max(1,Math.round(w*.016)),h)
+  ctx.fillStyle='#dfbc77';ctx.fillRect(x+Math.round(w*.009),y,1,h)
   ctx.fillStyle='#ffdc9050';ctx.fillRect(x,y,w,1)
  }
  function drawStill(){
@@ -231,6 +235,7 @@ export function renderForge(root,art,hit){
  function motion(rows){
   const origin=belt.length+2*rows+3,length=origin+rows
   const w=Math.min(224,Math.ceil(wheels.width/5)),h=Math.round(w*(rows===5?.885:.906))
+  wheels.style.visibility='hidden'
   return strips.map((strip,r)=>{
    const ctx=strip.getContext('2d',{alpha:false})
    const tile=(j,id)=>face(ctx,id,0,h*(j+origin),w,h)
@@ -258,7 +263,10 @@ export function renderForge(root,art,hit){
    }
   })
  }
- function hideStrips(){for(const s of strips)s.style.visibility='hidden'}
+ function hideStrips(){
+  for(const s of strips)s.style.visibility='hidden'
+  wheels.style.visibility='visible'
+ }
  function atmosphere(t){
   const c=skyFx.getContext('2d')
   c.setTransform(skyFx.width/1774,0,0,skyFx.height/887,0,0)

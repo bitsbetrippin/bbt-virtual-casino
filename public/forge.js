@@ -46,7 +46,7 @@ function markup(demo){
  </div>
  <div class="cf-ribbon"><span data-ways>1,024 ways</span><span data-event role="status"></span></div>
  <div class="cf-field">
- <canvas class="cf-reels" role="img" aria-label="Five reels"></canvas><div class="cf-divider"></div>
+ <canvas class="cf-reels" role="img" aria-label="Five reels"></canvas>
  <div class="cf-choice" hidden></div><div class="cf-banner" hidden></div>
  </div>
  <canvas class="cf-effects" aria-hidden="true"></canvas>
