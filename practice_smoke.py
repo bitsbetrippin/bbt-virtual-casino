@@ -153,6 +153,7 @@ with sync_playwright() as p:
         print(width,'Cloverforge recovered after a dropped response',flush=True)
         click('Floor')
         for game,name in [('0-4','Department of War Chest'),('0-5','Earth’s Last Stand')]:
+            expect(page.locator('#resume')).to_have_text('Play Classic 777')
             click('All 21 stations')
             click('Slots / '+name)
             expect(page.locator('h1')).to_have_text(name)

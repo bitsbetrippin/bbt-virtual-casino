@@ -21,3 +21,5 @@ No migrations. To roll back, suspend new Twin openings, retain continuation supp
 ### Additional regression coverage
 
 The first Foundation run revealed the generic station test omitted the mandatory Twin bet. It now provides one minor unit for each Twin opener and retains the payout bound. All 16 local engine, foundation and public-service tests passed. An isolated mobile fixture forced both bonus paths, reloaded before selection, and reconciled a full retrigger chain and Grand climb. Practice CI now also drops both opening responses after the server commits. Release remains staged pending checks. Rollback remains the prior Worker and assets after active choices drain.
+
+The public browser job on eb8d8b9 passed passkey creation, login, both viewports, all 21 stations and logout. Its bundle digest matched the staged Worker. The 51-test Node suite passed on 4234a30. During separate dropped-response tests the directory could be clicked before floor initialization on reload. Wait for the launch button before the next practice test. This change affects tests only. Alpha 12 is still the rollback target.
