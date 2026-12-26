@@ -28,7 +28,7 @@ get('header').append(launch)
 get('footer span:first-child').textContent=publicPlay?'ORBITAL / PLAY':'ORBITAL / PRACTICE'
 get('footer span:last-child').textContent='Single player · Fictional bbtUSD · No cash value'
 get('dialog p').textContent='Select a station to play'
-let busy=false,station,current
+let busy=false,station,current,classic
 function button(text,fn,parent=actions){
  const b=document.createElement('button')
  b.textContent=text
@@ -155,7 +155,21 @@ async function openStation(selected){
   }
   data=data.active?{...data.active,available:data.available}:data
   station=stations.find(s=>s.id===data.id)||selected
-  render(data)
+  if(station.id==='0-0'){
+   if(!classic){
+    const {makeClassic}=await import('./classic.js')
+    classic=makeClassic(async(lines,unit)=>{
+     const request={key:crypto.randomUUID(),id:'0-0',step:0,action:'Spin',lines,unit}
+     localStorage.setItem(pending,JSON.stringify(request))
+     return post(request)
+    },refreshLaunch)
+   }
+   if(!cabinet.open)return
+   current=null
+   setLaunch(null)
+   cabinet.close()
+   classic.show(data)
+  }else render(data)
  }catch{message.textContent='Could not load the wallet. Return to the floor and reopen.'}
  finally{busy=false}
 }
@@ -164,7 +178,7 @@ function clearPending(request){
  if(saved&&JSON.parse(saved).key===request.key) localStorage.removeItem(pending)
 }
 async function post(request){
- const res=await fetch(api,{method:'POST',headers:{...headers,'Idempotency-Key':request.key},body:JSON.stringify(request)})
+ const res=await fetch(api,{method:'POST',signal:AbortSignal.timeout(15000),headers:{...headers,'Idempotency-Key':request.key},body:JSON.stringify(request)})
  if(publicPlay&&res.status===401) location.reload()
  if(res.status===409||res.status===400) clearPending(request)
  if(!res.ok) throw Error()
@@ -189,10 +203,10 @@ async function send(action){
 launch.onclick=()=>openStation(stations[0])
 async function refreshLaunch(){
  if(!owner){launch.textContent=publicPlay?'Start playing':'Create player to play';return}
- if(busy||cabinet.open) return
+ if(busy||cabinet.open||classic?.open) return
  try{
   const data=await wallet()
-  if(busy||cabinet.open) return
+  if(busy||cabinet.open||classic?.open) return
   if(localStorage.getItem(pending)) launch.textContent='Recover last play'
   else setLaunch(data.active)
  }catch{

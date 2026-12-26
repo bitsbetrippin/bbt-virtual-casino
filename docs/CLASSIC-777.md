@@ -33,3 +33,9 @@ Run `node classic-audit.js` for the full enumeration. Each line returns 15,000 u
 The new selector sends both fields in cents and line count. A single atomic reservation and receipt use the existing schema with ruleset `classic-777-v1`. Retries preserve the request key and both settings. Existing v4 browsers without either field retain their advertised original 1-credit rules until refreshed. Other games reject the extra fields. No migration or database reset is needed.
 
 Local checks passed 36 Node tests, including all 540 settings, the exact enumeration, both request modes, insufficient funds, isolated accounts and replay conflicts. The SQLite race harness passed activation and spending contention. This checkpoint leaves the live Worker unchanged. Before deployment, reverting the changes is sufficient. After deployment, restore the preceding Worker and asset set together and retain every journal row.
+
+## Milestone 2 · Browser cabinet
+
+The Classic station now loads a dedicated front-facing cabinet. Its machined bezels are projected from a swept cross section. Three textured cylinder meshes render in WebGL2 with a projected-strip fallback. Both read the same strips as the Worker. The 3D lever and Spin share one locked request, while sound is optional and the profile and system motion settings are honored. The visual backdrop is original generated casino scenery. Symbols, lettering, lighting and control surfaces are drawn in code. No external runtime or CDN is required.
+
+The local regression set still passes 36 tests. Browser acceptance covers desktop and mobile selection through 135.00 total, paytable path count, wallet and paid meters, lost-response recovery, motion sampling and the other 17 stations. Acceptance and deployment remain pending at this checkpoint. Roll back by restoring the preceding Worker and its static asset set together. No schema edits or changes to the BBT Games route are required.

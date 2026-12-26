@@ -12,7 +12,7 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role('button',name=name,exact=True).click()
         def ready():
-            page.wait_for_selector('#actions button')
+            page.wait_for_selector('.cabinet[open] #actions button, .classic[open] .c7-go:enabled',timeout=14000)
         expect(page.locator('#resume')).to_have_text('Play Classic 777')
         for i in range(18):
             if width==1440:
@@ -25,10 +25,28 @@ with sync_playwright() as p:
             title=item.inner_text().split(' / ')[-1]
             item.click()
             ready()
-            assert page.locator('#title').inner_text()==title
+            if i==0:
+                expect(page.locator('.classic')).to_have_attribute('aria-label','BBT Classic 777')
+                expect(page.locator('.c7-drums canvas')).to_have_count(3)
+                assert page.locator('.classic').evaluate('el=>el.scrollWidth<=el.clientWidth')
+                click('Increase lines')
+                click('Decrease bet')
+                expect(page.locator('[data-stake]')).to_have_text('1.50')
+                click('Paytable')
+                expect(page.locator('.c7-map button')).to_have_count(27)
+                click('Play lines 1 to 27')
+                page.get_by_label('Bet per line',exact=True).select_option(label="5.00")
+                expect(page.locator('[data-stake]')).to_have_text('135.00')
+            else:
+                assert page.locator('#title').inner_text()==title
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
             if i==0:
+                digits=page.locator('.classic').get_attribute('data-fps')
+                print(width,'Classic 777 animation',page.locator('.c7-drums > div').first.get_attribute('data-engine'),
+                      'fps',digits,'max frame interval',page.locator('.classic').get_attribute('data-max-gap'),flush=True)
+                assert digits and float(digits)>0
+                expect(page.locator('[data-status]')).to_contain_text('Net')
                 assert page.evaluate('''async()=>{const a=new Image();a.src="cabinets.webp";await a.decode();return a.naturalWidth===1024}''')
             if i in (6,7):
                 page.get_by_label("Bet type").select_option("Corner")
@@ -64,7 +82,7 @@ with sync_playwright() as p:
                 click('Draw')
                 ready()
             for _ in range(100):
-                if any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
+                if i==0 or any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
                 click('Stand' if i<12 else 'Roll' if i==12 else 'Check')
                 ready()
             else: raise AssertionError(title)
@@ -80,7 +98,7 @@ with sync_playwright() as p:
                     click('Raise 2' if 'Raise 2' in opts else 'Check')
                     ready()
                 expect(page.locator('#message')).to_contain_text('Showdown')
-            assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
+            assert page.locator('.classic' if i==0 else '.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
             print(width,title,flush=True)
             click('Floor')
             expect(page.locator('.cabinet')).not_to_be_visible()
@@ -95,11 +113,12 @@ with sync_playwright() as p:
             route.abort()
         page.route('**/api/practice',disconnect,times=1)
         click('Spin')
-        expect(page.locator('#message')).to_contain_text('interrupted')
+        expect(page.locator('[data-status]')).to_contain_text('interrupted')
         page.reload()
         click('Recover last play')
         ready()
-        assert page.locator('#balance').inner_text()==f"{settled[0]['available']/100:,.2f} bbtUSD"
+        assert page.locator('[data-credit]').inner_text()==f"{settled[0]['available']/100:,.2f}"
+        assert page.locator('[data-paid]').inner_text()==f"{settled[0]['gross']/100:,.2f}"
         assert page.evaluate("localStorage.getItem('bbt.floor.pending')") is None
         print(width,'settled spin recovered',flush=True)
         page.close()

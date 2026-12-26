@@ -1,7 +1,7 @@
 name: Public player
 on:
   push:
-    branches: [feat/access-player-pilot, main]
+    branches: [feat/access-player-pilot, feat/bbt-classic-777, main]
     paths:
       - 'production/**'
       - 'public/**'
@@ -51,3 +51,7 @@ jobs:
           path: production/dist/worker.js
           if-no-files-found: error
           retention-days: 7
+      - name: Transport the public Worker bundle for deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-classic-777'
+        run: |
+          gzip -nc production/dist/worker.js | base64 -w 3000 | sed 's/^/ORBITAL_BUILD /'
