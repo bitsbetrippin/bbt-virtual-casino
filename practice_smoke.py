@@ -34,6 +34,16 @@ with sync_playwright() as p:
                 click("Place bet")
                 ready()
                 expect(page.locator("#message")).to_contain_text("Corner 1/2/4/5")
+            if i==13:
+                click('Bet 1')
+                ready()
+                expect(page.locator('#message')).to_contain_text('Pot 4 bbtUSD')
+                credits=page.locator('#balance').inner_text()
+                page.reload()
+                click('Resume '+title)
+                ready()
+                expect(page.locator('#message')).to_contain_text('Flop')
+                expect(page.locator('#balance')).to_have_text(credits)
             if i>=15:
                 cards=page.locator('#table button')
                 expect(cards).to_have_count(5)
@@ -164,3 +174,16 @@ with sync_playwright() as p:
         print('Double down settled once, replay matched, stale action rejected')
         break
     else: raise AssertionError('No playable blackjack hand')
+    for finish in ('Fold','Bet 1'):
+        before=api.get(path,headers=headers).json()['available']
+        _,hand=play({'id':'9-0','step':0,'action':'Deal'})
+        for action in ['Bet 1']*3+[finish]:
+            body={'id':'9-0','round':hand['round'],'step':hand['step'],'action':action}
+            h,hand=play(body)
+            assert api.post(path,headers=h,data=body).json()==hand
+            assert hand['available']==before-hand['stake']+hand.get('gross',0)
+        assert hand['stake']==(400 if finish=='Fold' else 500)
+        assert hand['gross'] in (0,hand['stake'],2*hand['stake'])
+        if finish=='Fold': assert hand['gross']==0
+        assert api.get(path,headers=headers).json()['active'] is None
+    print('Bet replay, fold and showdown balances passed')

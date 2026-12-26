@@ -43,3 +43,15 @@ Practice names are display labels, not unique login names. local-profile.js gene
 5. To roll back, withdraw the website link, disable writes on the service and restore the previous compatible Worker. Preserve the ledger and verify outstanding rounds before reopening.
 
 No money, purchases, transfers, withdrawals or prizes. Public code may include migrations and synthetic fixtures. Never commit credentials, deployment exports, customer records, browser storage or real player keys.
+
+## Multi-stake practice rounds (floor-v3)
+
+All amounts below are fictional credits. The database records 100 minor units per credit.
+
+**Blackjack.** With two cards of the same rank, choose Split to reserve another credit. The arrow marks the active hand. Hit or stand until both hands finish. Busts and 21 automatically advance play. Split aces receive exactly one card each. Split 21 pays even money. No resplitting or doubling after a split. Both hands face the same dealer and settle independently. A win and a loss together break even.
+
+**Hold’em.** Each side antes one credit. Before the flop and on the flop, turn and river, choose Check, Bet 1 or Fold. The practice opponent checks back or matches the bet. The maximum player commitment is five credits. Folding forfeits committed credits. A tie returns them, and a win returns the whole pot. This is a fixed practice opponent with no raises or side pots.
+
+**Recovery.** The Worker derives the stake from the game state. Each additional unit receives a separate reservation keyed by the original round plus an incrementing suffix. The original round remains the action and reload identifier. On settlement the Worker writes one receipt per reservation in the same D1 batch as the final action and removal of active state. A failed batch leaves the prior state intact. Sign back into the same profile and reopen the table to resume. Do not delete open reservations to clear a stuck hand.
+
+**Tests.** Run `node --test split.test.js` for deterministic cards, insufficient funds and rollback on a simulated second receipt failure. Fixtures use in-memory SQLite. The browser suite exercises reload after a flop bet, duplicate requests, folds and showdowns on disposable local D1. See README for the isolated runner.

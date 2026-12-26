@@ -108,13 +108,35 @@ export function advance(state,action){
  }
  const {hand,house,deck}=state
  if(station.zone==='Blackjack'){
+  const pair=hand.length===2&&rank(hand[0])===rank(hand[1])
+  if(action==='Split'||state.hands){
+   if(action==='Split'){
+    if(!pair||state.hands||total(house)===21) return null
+    state.hands=hand.map(c=>[c,deck.pop()])
+    state.turn=rank(hand[0])===14?2:0
+   }else if(action==='Hit') state.hands[state.turn].push(deck.pop())
+   else if(action==='Stand') state.turn++
+   else return null
+   while(state.turn<2&&total(state.hands[state.turn])>=21) state.turn++
+   const lines=state.hands.map((cards,i)=>
+    (i===state.turn?'▶ ':'')+'Hand '+(i+1)+' · '+display(cards)+' · '+total(cards))
+   if(state.turn<2) return wait(lines.join('\n')+'\nDealer '+label(house[0])+' ◼',['Hit','Stand'],{stake:200})
+   if(state.hands.some(cards=>total(cards)<=21)) while(total(house)<17) house.push(deck.pop())
+   const d=total(house)
+   const payouts=state.hands.map(cards=>{
+    const t=total(cards)
+    return t>21?0:d>21||t>d?200:t===d?100:0
+   })
+   const summary=lines.map((line,i)=>line+' · '+(payouts[i]===200?'Win':payouts[i]?'Tie':'Loss'))
+   return done(summary.join('\n')+'\nDealer '+display(house)+' · '+d,payouts[0]+payouts[1],{stake:200,payouts})
+  }
   const double=action==='Double down'
   if(double&&hand.length!==2) return null
   if(!start&&!double&&!['Hit','Stand'].includes(action)) return null
   if(double||action==='Hit') hand.push(deck.pop())
   const t=total(hand),dealer=()=>total(house)
   const you='You '+display(hand)+' · '+t
-  if(!double&&t<21&&dealer()!==21&&action!=='Stand') return wait(you+'\nDealer '+label(house[0])+' ◼',hand.length===2?['Hit','Stand','Double down']:['Hit','Stand'])
+  if(!double&&t<21&&dealer()!==21&&action!=='Stand') return wait(you+'\nDealer '+label(house[0])+' ◼',hand.length===2?['Hit','Stand','Double down',...(pair?['Split']:[])]:['Hit','Stand'])
   const natural=t===21&&hand.length===2
   if(!natural&&t<=21) while(dealer()<17) house.push(deck.pop())
   const gross=t>21?0:natural?(dealer()===21?100:250):dealer()>21||t>dealer()?200:t===dealer()?100:0
@@ -128,13 +150,17 @@ export function advance(state,action){
   return done(display(final)+'\n'+text,gross)
  }
  if(id==='9-0'){
-  if(!start&&action==='Fold') return done('Folded',0)
-  if(!start&&action!=='Check') return null
-  const board=deck.slice(0,[0,3,4,5,5][state.step||0])
-  const shown='You '+display(hand)+'\nBoard '+(display(board)||'—')
-  if((state.step||0)<4) return wait(shown,['Check','Fold'])
+  if(!start&&!['Fold','Check','Bet 1'].includes(action)) return null
+  state.bets=(state.bets||0)+(action==='Bet 1'?1:0)
+  const stake=100*(1+state.bets)
+  if(action==='Fold') return done('Folded',0,{stake})
+  const street=state.step||0
+  const board=deck.slice(0,[0,3,4,5,5][street])
+  const shown=['Preflop','Flop','Turn','River','Showdown'][street]+' · Pot '+stake/50+' bbtUSD'+
+   (action==='Bet 1'?' · Called':'')+'\nYou '+display(hand)+'\nBoard '+(display(board)||'—')
+  if(street<4) return wait(shown,['Check','Bet 1','Fold'],{stake})
   const a=best(hand.concat(board)),b=best(house.concat(board)),diff=compare(a,b)
-  return done(shown+'\nOpponent '+display(house)+'\n'+names[a[0]]+' vs '+names[b[0]],diff>0?200:diff===0?100:0)
+  return done(shown+'\nOpponent '+display(house)+'\n'+names[a[0]]+' vs '+names[b[0]],diff>0?stake*2:diff===0?stake:0,{stake})
  }
  return null
 }
