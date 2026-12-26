@@ -3,8 +3,10 @@ import {reveal} from './results.js'
 import {slots,wheel} from './practice-rules.js'
 import {stations} from './stations.js'
 const get=s=>document.querySelector(s)
-const api='/api/practice',headers={'X-Practice':'1'}
-const owner=await mountProfile()
+const hosted=location.protocol==='https:'
+const api=hosted?'/api/game':'/api/practice'
+const headers=hosted?{'X-Casino':'1'}:{'X-Practice':'1'}
+const owner=await mountProfile(api,headers,hosted)
 headers['X-Player']=owner
 const pending='bbt.floor.pending'+(owner==='demo'?'':'.'+owner)
 const money=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2})+' bbtUSD'
@@ -132,6 +134,7 @@ function render(data){
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}
 }
 async function openStation(selected){
+ if(!owner){get('dialog').close();get('#player').click();return}
  if(busy) return
  get('dialog').close()
  if(!cabinet.open) cabinet.showModal()
@@ -182,6 +185,7 @@ async function send(action){
 }
 launch.onclick=()=>openStation(stations[0])
 async function refreshLaunch(){
+ if(!owner){launch.textContent='Create player to play';return}
  if(busy||cabinet.open) return
  try{
   const data=await wallet()

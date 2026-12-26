@@ -1,5 +1,11 @@
 let practice
 if(location.origin==="http://127.0.0.1:8787") practice=await import("./floor.js")
+else if(location.protocol==='https:'){
+ try{
+  const info=await (await fetch('/api/health',{cache:'no-store'})).json()
+  if(info.play===true&&info.identity==='access') practice=await import('./floor.js')
+ }catch{ /* Existing static floor remains browseable without the service. */ }
+}
 import {zones,stations} from './stations.js'
 const get = selector => document.querySelector(selector)
 function show(title,names){

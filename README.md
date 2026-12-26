@@ -3,7 +3,7 @@
 
 ![Orbital floor](public/floor.webp)
 
-**v0.2.0-alpha.9** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
+**v0.2.0-alpha.10** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
 
 Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a glowing marker or use the full directory. Use Node 24. Run `npm ci --ignore-scripts` then `npm test`. See [project state](PROJECT_STATE.md) for scope and next steps.
 
@@ -29,3 +29,7 @@ On Linux with Node 24, Python 3, Playwright Chromium, curl and setsid, leave por
 - Video poker offers holds and one draw for Jacks or Better, Deuces Wild and Double Bonus Poker.
 
 The single-player practice build is unfinished. Keep the practice database local and separate from any authenticated environment.
+
+### Private player pilot
+
+The staging Worker supports optional registration for Access-approved testers with a dedicated D1 binding. It ships with play disabled. See [the operator guide](docs/BBT-GAMES.md#alpha-10--access-authenticated-player-pilot) for the opt-in settings, account lifecycle, tests and rollback. No local player key is accepted by the staging service.

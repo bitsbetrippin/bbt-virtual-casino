@@ -1,4 +1,4 @@
-// Access-protected preview only. No local identity or wallet binding.
+import {hosted} from './hosted.js'
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import health from './worker.js'
 
@@ -14,13 +14,23 @@ export function preview(keySet=keys){
   if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)||!audience?.trim()) return deny(503)
   const token=req.headers.get('Cf-Access-Jwt-Assertion')
   if(!token) return deny(401)
+  let claims
   try{
    const {payload}=await jwtVerify(token,keySet(issuer),{
     issuer,audience,algorithms:['RS256'],requiredClaims:['exp','sub','iat']
    })
-   if(!payload.sub||!payload.email||payload.type!=='app') return deny(403)
+   if(typeof payload.sub!=='string'||!payload.sub.trim()||typeof payload.email!=='string'||!payload.email.trim()||payload.type!=='app') return deny(403)
+   claims=payload
   }catch{return deny(403)}
   const url=new URL(req.url)
+  if(env.ALLOW_STAGING_PLAY==='true'){
+   if(!env.CASINO_DB||url.protocol!=='https:'||url.origin!==env.CASINO_ORIGIN) return deny(503)
+   if(url.pathname==='/api/health'&&req.method==='GET'){
+    const info=await health.fetch(req).json()
+    return Response.json({...info,play:true,identity:'access'},{headers:{'Cache-Control':'no-store'}})
+   }
+   if(['/api/game','/api/game/profile'].includes(url.pathname)) return hosted(req,env.CASINO_DB,claims)
+  }
   if(req.method!=='GET'&&req.method!=='HEAD') return deny(405)
   if(url.pathname.startsWith('/api/')) return health.fetch(req)
   const asset=await env.ASSETS.fetch(new Request(url,{method:req.method}))

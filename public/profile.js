@@ -1,25 +1,24 @@
-export async function mountProfile(){
- const endpoint='/api/practice/profile'
- const headers={'X-Practice':'1'}
+export async function mountProfile(api,headers,hosted){
+ const endpoint=api+'/profile'
  const response=await fetch(endpoint,{headers})
- if(!response.ok) throw Error('Local profiles unavailable')
+ if(!response.ok) throw Error('Player profiles unavailable')
  const user=await response.json()
- const guest=user.id==='demo'
+ const guest=hosted?user.registered===false:user.id==='demo'
  document.body.classList.toggle('quiet',!!user.reduced)
  const trigger=document.createElement('button')
  trigger.id='player'
- trigger.textContent=guest?'Join / Sign in':user.name
+ trigger.textContent=guest?(hosted?'Join Casino':'Join / Sign in'):user.name
  document.querySelector('header').append(trigger)
  const dialog=document.createElement('dialog')
  dialog.setAttribute('aria-labelledby','profile-title')
  dialog.className='profile'
  dialog.innerHTML=`<form method="dialog"><button>Close</button></form>
- <h2 id="profile-title">Local player</h2>
- <p>Practice on this computer · Fictional credits only</p>
+ <h2 id="profile-title">${hosted?'BBT player':'Local player'}</h2>
+ <p>${hosted?'Private staging · Access sign-in':'Practice on this computer'} · Fictional credits only</p>
  <label>Display name<input id="alias" maxlength="24" autocomplete="off"></label>
  <label><input type="checkbox" id="reduce"> Reduce motion</label>
  <button data-op="${guest?'register':'save'}">${guest?'Create player':'Save profile'}</button>
- ${guest?'<hr><label>Private player key<input type="password" id="secret" autocomplete="off"></label><button data-op="login">Sign in</button>':'<button data-op="logout">Sign out</button>'}
+ ${hosted?'<a href="/cdn-cgi/access/logout">Sign out of Access</a>':guest?'<hr><label>Private player key<input type="password" id="secret" autocomplete="off"></label><button data-op="login">Sign in</button>':'<button data-op="logout">Sign out</button>'}
  <p role="status"></p>`
  document.body.append(dialog)
  const field=s=>dialog.querySelector(s)

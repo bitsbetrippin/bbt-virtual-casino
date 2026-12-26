@@ -1,6 +1,6 @@
-# BBT Virtual Casino v0.2.0-alpha.9
+# BBT Virtual Casino v0.2.0-alpha.10
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24, npm ci --ignore-scripts and npm test for 31 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24, npm ci --ignore-scripts and npm test for 33 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
 ## Design and handoff
 
@@ -62,3 +62,7 @@ Stacks on PR 8. New practice rounds use floor-v3. One equal-rank split per openi
 ## Alpha 9 · Cabinets, Challenge and private staging preparation
 
 Stacks on PR 9. See docs/BBT-GAMES.md for the artwork map, fixed-limit opponent and Access configuration. The staging preview uses jose with a locked dependency and no DB binding. No deployment or DNS changes. Test with npm ci --ignore-scripts then npm test, python3 race.py and bash check-practice.sh. Keep the website draft on hold pending real hosting and access verification. Hosted player accounts are still separate work.
+
+## Alpha 10 · Access player pilot
+
+Stacks on PR 10. Shared round settlement moved to rounds.js. Staging can opt in to verified profiles and separate D1 storage. The committed configuration remains preview-only. The test suite uses synthetic users and isolated data. See docs/BBT-GAMES.md for restricted rollout and rollback. No remote changes. Remaining work includes approved staging provisioning, real Access policy checks, rate limits, monitoring and backup recovery. Keep the BBT Games link in draft.
