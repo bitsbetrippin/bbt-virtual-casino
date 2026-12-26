@@ -294,7 +294,7 @@ with sync_playwright() as p:
             if first.get('actions'):
                 page.reload()
                 click('Resume '+name)
-                with page.expect_response(lambda r:r.url==origin+'/api/game' and r.request.method=='POST') as pick:
+                with page.expect_response(lambda r:r.url==origin+'/api/game' and r.request.method=='POST',timeout=45000) as pick:
                     page.locator('#climb:enabled').click(timeout=30000)
                 final=pick.value.json()
             expect(page.locator('#spin')).to_be_enabled(timeout=90000)

@@ -1,3 +1,4 @@
+import {isTwin} from './public/twin-rules.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,best,bankerDraw,total,poker} from './games.js'
@@ -41,7 +42,7 @@ test('all stations settle with bounded payouts and no shoe disclosure',()=>{
    const state={id,step:0}
    let action=zone==='Slots'?'Spin':zone==='Roulette'?'Even':id==='8-0'?'Roll':id==='9-1'?'Banker':'Deal'
    for(;state.step<150;state.step++){
-    const result=advance(state,action,id==='0-3'&&!state.step?{denom:1,level:1}:{})
+    const result=advance(state,action,isTwin(id)&&!state.step?{bet:1}:id==='0-3'&&!state.step?{denom:1,level:1}:{})
     assert.ok(result,id)
     assert.equal(result.deck,undefined)
     assert.equal(result.house,undefined)

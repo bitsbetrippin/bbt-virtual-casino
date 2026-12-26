@@ -17,3 +17,7 @@ V7 was a refillable demo. For the shared wallet the paid weapon probability per 
 Local Node tests cover the schema, public service, inputs, replay, isolation, locked stakes, feature choices, maximum retriggers, Grand and exhausted shields. Local Chromium checked both cabinets at 1440 and 390 pixels with fixture sessions. CI exercises passkeys and all games using temporary HTTPS and SQLite. Hosted evidence is recorded separately after release.
 
 No migrations. To roll back, suspend new Twin openings, retain continuation support until active Twin rounds have settled and verify zero remaining Twin choices. Restore Alpha 12 Worker cdd95f67 with its asset set. Preserve D1, including reservations, actions and receipts. If choices remain, use a compatible fix forward.
+
+### Additional regression coverage
+
+The first Foundation run revealed the generic station test omitted the mandatory Twin bet. It now provides one minor unit for each Twin opener and retains the payout bound. All 16 local engine, foundation and public-service tests passed. An isolated mobile fixture forced both bonus paths, reloaded before selection, and reconciled a full retrigger chain and Grand climb. Practice CI now also drops both opening responses after the server commits. Release remains staged pending checks. Rollback remains the prior Worker and assets after active choices drain.
