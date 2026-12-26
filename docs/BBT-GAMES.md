@@ -2,9 +2,9 @@
 
 ## Browser flow
 
-The proposed entry is **BBT Games → Open Casino** at [bitsbetrippin.io/games.html](https://bitsbetrippin.io/games.html). The website change lives in [website PR 1](https://github.com/bitsbetrippin/bitsbetrippin_website/pull/1). A plain same-tab link opens the proposed origin `https://casino.bitsbetrippin.io/`. The casino header links back. Neither link carries an account, wallet, token or return URL. No iframe, shared database, cross-origin API or main-site JavaScript is required.
+[BBT Games](https://bitsbetrippin.io/games.html) resolves to /games. Choose **Open Casino** to open [Orbital Casino](https://casino.bitsbetrippin.io/) in the same tab. **← BBT Games** takes the player back. Neither direction passes a player, wallet, credential or return query. The two sites keep separate storage. The website can withdraw the card independently.
 
-This is a proposed address. Opening the PR does not configure DNS or release the site. The website team can remove the link without changing the game service.
+For hosted registration, see [passkey sign-in](PUBLIC-PLAYER.md). For the deployment, hosted evidence and rollback, see [Alpha Ten release checks](ALPHA10-RELEASE.md).
 
 ## Runtime boundaries
 
@@ -13,7 +13,7 @@ This is a proposed address. Opening the PR does not configure DNS or release the
 | npm start | Browse the orbital floor | Static assets only |
 | npm run practice | Play, create local players, resume hands | Loopback Worker and local D1 |
 | wrangler.toml staging | Access-gated static floor and health endpoint with play disabled | No player binding |
-| Future public game service | Separate release under the BBT domain | Requires hosted identity, private backend and dedicated storage |
+| production/entry.js | Public game service at the dedicated casino origin | Verified passkeys, session cookies, isolated D1 and 18 playable stations |
 
 Keep practice.toml local. The browser imports floor.js only on http://127.0.0.1:8787. The practice Worker checks the host, origin on writes and practice header. Do not remove those checks or expose Wrangler dev through a tunnel to enable web play.
 
@@ -34,7 +34,7 @@ Practice names are display labels, not unique login names. local-profile.js gene
 - games.js determines the outcome. Local D1 batches record the reservation, action and either updated hand or settlement. Only visible state is returned. Never serve game state tables or private Worker source as static assets.
 - Run `npm ci --ignore-scripts`, `npm test`, `python3 race.py` and `bash check-practice.sh`. The isolated browser suite includes the guest path, local registration, invalid login, player recovery, profile editing and visible result tiles. Use synthetic data only.
 
-## Release sequence for the proposed hostname
+## Pre-release plan retained for historical reference
 
 1. Review the stacked casino changes in dependency order. Keep the website link draft until its target passes checks. Confirm hostname ownership, website cookie scope and HTTPS. Avoid parent-domain session cookies.
 2. For a floor preview, deploy only the static/health configuration after approval. Label it as preview with play disabled. For hosted play, first implement a separate hosted Worker, verified sign-in, host-only Secure cookies, session revocation, abuse limits and isolated migrations. Do not reuse practice credentials or a local database.
@@ -77,7 +77,7 @@ These are the default preview settings. The opt-in private player pilot is descr
 
 ## Alpha 10 · Access-authenticated player pilot
 
-The checked-in staging configuration still defaults to a read-only preview. The pilot supports **invited Access users only**. Public enrollment and live BBT routing are outside this build. No cloud resources are created by the tests.
+The checked-in staging configuration still defaults to a read-only preview. The staging pilot supports **invited Access users only**. The production Worker has its own entry point. The staging fixtures use synthetic accounts.
 
 ### Operator setup after staging approval
 

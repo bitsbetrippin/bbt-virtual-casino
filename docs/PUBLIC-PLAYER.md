@@ -26,7 +26,7 @@ browser app storage. Session references in D1 are digests. Profile edits
 and game actions require same-origin requests. Auth and gameplay limits
 are distinct. Grant eligibility is per verified account, not per human.
 Unused, unconfirmed registrations age out after one day on the next login
-flow. The signed-in player alone selects the wallet. A stale player header
+flow. The server derives the wallet from the authenticated identity. A stale player header
 is rejected. The server checks replay payloads before returning receipts.
 
 ## Test and rollback
@@ -37,11 +37,11 @@ runs a full Chromium test over isolated localhost HTTPS and SQLite. The
 separate Hosted Alpha Ten verification uses the deployed revision, normal
 certificate validation, new synthetic passkeys and real D1 records. It
 will not run on a pull request or a normal push. Never delete ledger
-rows or log test session cookies. The website link remains in draft
-pending actual hosted verification.
+rows or log test session cookies. [Hosted verification](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51888298898)
+passed and the website card is live. See the [integration guide](BBT-GAMES.md).
 
 To stop writes set the private public-play flag to false on the same
 compatible release and verify health reports play disabled. Keep the
-database binding and ledger intact. Withdraw the Games card if published.
+database binding and ledger intact. Withdraw the Games card.
 Do not expose practice or staging, reset storage or restore a pre-play
 snapshot over later activity. Reconcile hands before enabling play.

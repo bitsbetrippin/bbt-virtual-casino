@@ -3,7 +3,13 @@
 
 ![Orbital floor](public/floor.webp)
 
-**v0.2.0-alpha.10** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
+**v0.2.0-alpha.10 is live.** Open [BBT Games](https://bitsbetrippin.io/games.html) and choose **Open Casino**, or visit the [orbital floor](https://casino.bitsbetrippin.io/) directly. All 18 stations use fictional bbtUSD with no purchases, transfers, cash value or prizes.
+
+New players choose **Join / Sign in → Create a passkey**, then **Sign in with passkey** and **Create player**. Each verified profile starts with 5,000 fictional credits. Keep access to that passkey to resume a hand on another device. There is no email reset. See [public sign-in](docs/PUBLIC-PLAYER.md) and [verified release checks](docs/ALPHA10-RELEASE.md).
+
+## Local preview and development
+
+The static preview is browse-only. The local practice server uses separate credentials and data.
 
 Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a glowing marker or use the full directory. Use Node 24. Run `npm ci --ignore-scripts` then `npm test`. See [project state](PROJECT_STATE.md) for scope and next steps.
 
