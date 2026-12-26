@@ -26,8 +26,6 @@ with sync_playwright() as p:
         renderer = page.locator('.c7-drums > div').first.get_attribute('data-engine')
         print('Demo',renderer,flush=True)
         assert renderer==('WebGL2' if gpu else 'projected')
-        if gpu:
-            page.screenshot(path='production/dist/review-gpu.jpg',quality=83)
         for w,h in [(320,640),(375,812),(390,860),(768,1024),(844,390),(1440,860)]:
             page.set_viewport_size({'width':w,'height':h})
             dims=page.locator('.classic').evaluate("""el=>[el.clientWidth,el.scrollWidth,

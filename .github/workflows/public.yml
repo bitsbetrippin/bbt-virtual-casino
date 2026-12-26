@@ -45,14 +45,7 @@ jobs:
           sleep 1
           node tests/build-classic.mjs
           python tests/classic_browser.py
-          CABINET_REVIEW=true python production/browser.py
-      - name: Inspect isolated cabinet rendering
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-classic-777'
-        run: |
-          for w in 1440 390 gpu; do
-            img="production/dist/review-$w.jpg"
-            if [ -f "$img" ]; then base64 -w 3000 "$img" | sed "s/^/CABINET_$w /"; fi
-          done
+          python production/browser.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
@@ -60,7 +53,3 @@ jobs:
           path: production/dist/worker.js
           if-no-files-found: error
           retention-days: 7
-      - name: Transport the public Worker bundle for deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-classic-777'
-        run: |
-          gzip -nc production/dist/worker.js | base64 -w 3000 | sed 's/^/ORBITAL_BUILD /'
