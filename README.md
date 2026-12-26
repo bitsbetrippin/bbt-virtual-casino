@@ -3,9 +3,15 @@
 
 ![Orbital floor](public/floor.webp)
 
-**v0.2.0-alpha.10 is live.** Open [BBT Games](https://bitsbetrippin.io/games.html) and choose **Open Casino**, or visit the [orbital floor](https://casino.bitsbetrippin.io/) directly. All 18 stations use fictional bbtUSD with no purchases, transfers, cash value or prizes.
+**v0.2.0-alpha.11 is live.** Open [BBT Games](https://bitsbetrippin.io/games.html) and choose **Open Casino**, or visit the [orbital floor](https://casino.bitsbetrippin.io/) directly. All 18 stations use fictional bbtUSD with no purchases, transfers, cash value or prizes.
 
 New players choose **Join / Sign in → Create a passkey**, then **Sign in with passkey** and **Create player**. Each verified profile starts with 5,000 fictional credits. Keep access to that passkey to resume a hand on another device. There is no email reset. See [public sign-in](docs/PUBLIC-PLAYER.md) and [verified release checks](docs/ALPHA10-RELEASE.md).
+
+## Classic 777
+
+Choose **Play Classic 777** on the floor. Choose 1–27 lines and a bet of 0.25–5.00 fictional bbtUSD per line. Check the total before using Spin or pulling the lever. **Paytable** shows the amounts, active paths and last paid lines. The profile's reduced-motion option skips the rolling sequence. Mechanical sound is opt-in. Read [the complete rules, odds and release evidence](docs/CLASSIC-777.md).
+
+For an offline preview, run `node tests/build-classic.mjs` and open `dist/BBT-Classic-777.html`. It uses temporary credits and has no network access.
 
 ## Local preview and development
 
@@ -17,7 +23,7 @@ Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a
 
 With Node 24 and npm installed, extract the branch ZIP, open a terminal in the directory containing package.json and run `npm run practice`. Accept the local migrations when prompted. Open http://127.0.0.1:8787 and select a floor marker or **All 18 stations**. Use this exact address. Stop with Ctrl+C. Restart from the same folder to keep the wallet.
 
-Play as Guest or select **Join / Sign in** to create a local profile. Save your one-time display of the private key. Each new player starts with 5,000 fictional bbtUSD. Each base play costs 1 credit. Doubling, splitting or placing a Hold’em bet adds 1 credit each. Opening any station resumes an unfinished round. Choose Floor to return to the map. No cash, transfers or prizes. Profiles are local only. No Cloudflare login needed. The first run downloads Wrangler. Do not expose the server to the network or deploy practice.toml. The regular preview remains offline.
+Play as Guest or select **Join / Sign in** to create a local profile. Save your one-time display of the private key. Each new player starts with 5,000 fictional bbtUSD. Classic 777 shows the combined line bet. Other base plays cost 1 credit. Doubling, splitting or placing a Hold’em bet adds 1 credit each. Opening any station resumes an unfinished round. Choose Floor to return to the map. No cash, transfers or prizes. Profiles are local only. No Cloudflare login needed. The first run downloads Wrangler. Do not expose the server to the network or deploy practice.toml. The regular preview remains offline.
 
 The header offers **Resume** for an open hand or **Recover last play** for an interrupted request. Video poker holds survive a reload in the same tab. Other tabs share the current browser session but do not share unsubmitted holds.
 
@@ -27,7 +33,7 @@ On Linux with Node 24, Python 3, Playwright Chromium, curl and setsid, leave por
 
 ### Practice rules
 
-- Six slots have distinct exact-pair and triple payouts. Each has five equally likely symbols per reel and a 96% theoretical return.
+- Classic 777 uses three 25-stop strips. The five other slots retain their five-symbol exact-pair and triple schedules. Each has a 96% theoretical return.
 - European and American roulette offer single numbers, color, parity, high/low, dozens, columns, splits, streets, corners and six-lines. Multi-number selections exclude zero pockets.
 - Four blackjack tables support hit, stand, opening double down and one equal-rank split with a fresh one- or seven-deck shoe.
 - Craps supports pass, don’t pass (bar 12) and field (double on 2 and 12). Baccarat uses an eight-deck shoe with Player, Banker and Tie.

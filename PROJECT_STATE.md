@@ -1,8 +1,14 @@
-# BBT Virtual Casino v0.2.0-alpha.10
+# BBT Virtual Casino v0.2.0-alpha.11
 
 ## Live release · December 25, 2026 Central time
 
-[BBT Games](https://bitsbetrippin.io/games.html) links to [Orbital Casino](https://casino.bitsbetrippin.io/). The production Worker uses [d8afb86](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/d8afb86bbb5321b86f731152f6dd09b4b9c7b43d). PR #11 remains stacked on #10. The existing public D1 schema is current. The static preview, Access staging and localhost practice each retain separate entry points.
+[BBT Classic 777](docs/CLASSIC-777.md) is live on [Orbital Casino](https://casino.bitsbetrippin.io/) from [464de2c](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb). [PR #12](https://github.com/bitsbetrippin/bbt-virtual-casino/pull/12) is stacked on #11. Choose **Play Classic 777** after signing in. Adjust the bet per line and active lines or open the paytable to see paths. The other 17 stations retain their existing rules.
+
+The Worker and 16 public assets shipped together after push and PR checks. See [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51895283101) for release evidence and the [game notes](docs/CLASSIC-777.md) for the precise return, test results and rollback. There is no D1 change. Restore the preceding Alpha Ten application and assets together if needed. Keep the wallet journal intact.
+
+## Prior release · Alpha Ten
+
+[BBT Games](https://bitsbetrippin.io/games.html) links to [Orbital Casino](https://casino.bitsbetrippin.io/). The previous production Worker used [d8afb86](https://github.com/bitsbetrippin/bbt-virtual-casino/commit/d8afb86bbb5321b86f731152f6dd09b4b9c7b43d). PR #11 remains stacked on #10. The existing public D1 schema is current. The static preview, Access staging and localhost practice each retain separate entry points.
 
 - **Sign-in** uses a passkey with user verification, a revocable eight-hour session and one grant of 5,000 fictional bbtUSD per account. There is no cash value, payment, transfer or prize. Read [public player operations](docs/PUBLIC-PLAYER.md) for account limits and recovery.
 - **Validation** passed in [Foundation](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907988), [isolated HTTPS](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907970) and [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51888298898). The hosted run used two virtual passkeys, one per viewport. It exercised each of the 18 stations twice. The D1 audit found 60 matched reservation and receipt pairs, 92 actions, two grants and no open hands or active sessions at test completion.
