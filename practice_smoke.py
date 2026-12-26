@@ -28,6 +28,8 @@ with sync_playwright() as p:
             assert page.locator('#title').inner_text()==title
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
+            if i==0:
+                assert page.evaluate('''async()=>{const a=new Image();a.src="cabinets.webp";await a.decode();return a.naturalWidth===1024}''')
             if i in (6,7):
                 page.get_by_label("Bet type").select_option("Corner")
                 page.get_by_label("Selection",exact=True).select_option("Corner 1/2/4/5")
@@ -70,6 +72,14 @@ with sync_playwright() as p:
                 click("Field")
                 ready()
                 expect(page.locator("#message")).to_contain_text("Field")
+            if i==13:
+                click('Challenge')
+                ready()
+                for street in range(4):
+                    opts=page.locator('#actions button').all_inner_texts()
+                    click('Raise 2' if 'Raise 2' in opts else 'Check')
+                    ready()
+                expect(page.locator('#message')).to_contain_text('Showdown')
             assert page.locator('.cabinet').evaluate('el=>el.scrollWidth<=el.clientWidth')
             print(width,title,flush=True)
             click('Floor')

@@ -58,9 +58,9 @@ function fixture(t){
    catch(e){db.exec('ROLLBACK');throw e}
   }
  }
- const send=(step,action,key=crypto.randomUUID())=>practice.fetch(new Request('http://127.0.0.1:8787/api/practice',{
+ const send=(step,action,key=crypto.randomUUID(),id='4-0')=>practice.fetch(new Request('http://127.0.0.1:8787/api/practice',{
   method:'POST',headers:{Host:'127.0.0.1:8787',Origin:'http://127.0.0.1:8787','X-Practice':'1','Idempotency-Key':key},
-  body:JSON.stringify({id:'4-0',round:'fixture',step,action})
+  body:JSON.stringify({id,round:'fixture',step,action})
  }),{DB})
  return {send,db,balance:()=>({...db.prepare('SELECT available,reserved FROM balances').get()})}
 }
@@ -88,4 +88,31 @@ test('insufficient funds leave the original hand playable',async t=>{
  assert.equal((await send(1,'Split')).status,409)
  assert.equal(balance().available,0)
  assert.equal((await send(1,'Stand')).status,200)
+})
+
+test('challenge replays four matched raises with no future cards exposed',async t=>{
+ const {send,db,balance}=fixture(t)
+ const state={...opening(),id:'9-0',challenge:true,units:1,hand:[0,1],house:[11,24],deck:[8,9,10,37,12]}
+ db.prepare('UPDATE practice_active SET state=?').run(JSON.stringify(state))
+ const DBround=async (step,key)=>send(step,'Raise 2',key,'9-0')
+ for(let step=1;step<=4;step++){
+  const key=crypto.randomUUID()
+  const res=await (await DBround(step,key)).json()
+  assert.equal(res.stake,(1+step*2)*100)
+  assert.deepEqual(await (await DBround(step,key)).json(),res)
+  if(step<4){
+   assert.equal(balance().reserved,res.stake)
+   assert.equal(res.text.includes('K♠'),false)
+   assert.ok(res.actions.includes('Raise 2'))
+  }else{
+   assert.equal(balance().reserved,0)
+   assert.equal(balance().available,500000-900+res.gross)
+   assert.equal(db.prepare('SELECT count(*) n FROM receipts').get().n,9)
+  }
+ }
+})
+test('challenge refuses raises after a check and can fold a weak river',()=>{
+ const s={id:'9-0',challenge:true,hand:[12,25],house:[0,16],deck:[1,18,33,49,9],step:4,units:1}
+ assert.equal(advance(s,'Raise 2'),null)
+ assert.equal(advance(s,'Bet 1').gross,200)
 })

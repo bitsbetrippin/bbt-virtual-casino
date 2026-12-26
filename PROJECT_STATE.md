@@ -1,6 +1,6 @@
-# BBT Virtual Casino v0.2.0-alpha.8
+# BBT Virtual Casino v0.2.0-alpha.9
 
-Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24 and npm test for 28 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
+Run npm start with Python 3 installed and open http://127.0.0.1:8000. Use Node 24, npm ci --ignore-scripts and npm test for 31 local checks covering activation, the wallet, health route and inventory. The static preview uses native HTML modules to keep the first floor independent of any rendering framework. The Worker serves health only. CI targets a staging dry run. No deployment or production credentials required.
 
 ## Design and handoff
 
@@ -58,3 +58,7 @@ See [the integration guide](docs/BBT-GAMES.md). Local registration uses generate
 ## Alpha 8 · Split hands and Hold’em bets
 
 Stacks on PR 8. New practice rounds use floor-v3. One equal-rank split per opening pair, one final card per split ace, no doubles after splitting. Heads-up practice now allows one matched bet per street. Older active single-stake hands default to one reserved unit. See docs/BBT-GAMES.md for recovery and settlement. Keep the service local. A more capable opponent, raises, distinct cabinet art and hosted identity remain open. The separate website link is still a draft.
+
+## Alpha 9 · Cabinets, Challenge and private staging preparation
+
+Stacks on PR 9. See docs/BBT-GAMES.md for the artwork map, fixed-limit opponent and Access configuration. The staging preview uses jose with a locked dependency and no DB binding. No deployment or DNS changes. Test with npm ci --ignore-scripts then npm test, python3 race.py and bash check-practice.sh. Keep the website draft on hold pending real hosting and access verification. Hosted player accounts are still separate work.

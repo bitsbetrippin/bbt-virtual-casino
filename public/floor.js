@@ -12,7 +12,7 @@ const cabinet=document.createElement('dialog')
 cabinet.className='cabinet'
 cabinet.setAttribute('aria-labelledby','title')
 cabinet.innerHTML=`<form method="dialog"><button>Floor</button></form><small>ORBITAL · PRACTICE</small>
-<h2 id="title"></h2><strong id="balance"></strong>
+<div class="marquee" aria-hidden="true"></div><h2 id="title"></h2><strong id="balance"></strong>
 <div id="table"></div><p id="message" role="status"></p><div id="actions"></div>
 <p id="rules"></p><small>1 bbtUSD base stake · Fictional credits only</small>`
 document.body.append(cabinet)
@@ -57,6 +57,8 @@ function render(data){
  current=data.actions?data:null
  const {id,name,zone}=station
  get('#title').textContent=name
+ const panel=[0,1,2,3,4,5,6,7,8,8,8,8,9,10,11,10,10,10][stations.indexOf(station)]
+ get('.marquee').style.backgroundPosition=(panel%2?'99%':'1%')+' '+(Math.floor(panel/2)*19.9+0.25)+'%'
  get('#balance').textContent=money(data.available)
  setLaunch(current)
  table.replaceChildren()
@@ -118,12 +120,15 @@ function render(data){
  }else if(id==='9-1'){
   choices=['Player','Banker','Tie']
   rules='Eight decks · Player pays 1:1, Banker 0.95:1, Tie 8:1. Ties push side bets.'
- }else rules='Heads-up · Both ante 1. Check, fold or bet 1 per street. The practice opponent checks back or calls. No raises. Best five cards win.'
+ }else{
+  choices=['Deal','Challenge']
+  rules='Deal · Check or bet against a caller. Challenge · Opponent acts first. Call 1 or raise to 2 against a bet. One raise per street, always called. Both ante 1. Best five cards win.'
+ }
  get('#rules').textContent=rules
  reveal(table,station,data)
  if(current&&data.stake) message.textContent+='\nCommitted '+money(data.stake)
  if(data.gross!==undefined) message.textContent+='\n'+(data.gross===(data.stake||100)?(data.payouts?'Push · Net even':'Push'):data.gross?'Returned '+money(data.gross):'Lost '+money(data.stake||100))
- for(const option of data.actions||choices) if(!['Split','Double down','Bet 1'].includes(option)||data.available>=100) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
+ for(const option of data.actions||choices) if(data.available>=(option==='Raise 2'?200:['Split','Double down','Bet 1','Call 1'].includes(option)?100:0)) button(option,()=>send(option==='Draw'?'Draw'+held.join(''):option))
  if(!current&&data.available<100){actions.replaceChildren();message.textContent+='\nInsufficient credits.'}
 }
 async function openStation(selected){
