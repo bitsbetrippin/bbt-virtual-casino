@@ -28,7 +28,9 @@ get('header').append(launch)
 get('footer span:first-child').textContent=publicPlay?'ORBITAL / PLAY':'ORBITAL / PRACTICE'
 get('footer span:last-child').textContent='Single player · Fictional bbtUSD · No cash value'
 get('dialog p').textContent='Select a station to play'
-let busy=false,station,current,classic
+let busy=false,station,current,classic,forge
+const forgeButton=button('Play Cloverforge',()=>openStation(stations.find(s=>s.id==='0-3')),get('header'))
+forgeButton.className='forge-link'
 function button(text,fn,parent=actions){
  const b=document.createElement('button')
  b.textContent=text
@@ -40,8 +42,8 @@ function setLaunch(active){
  const target=stations.find(s=>s.id===active?.id)
  launch.textContent=target?'Resume '+target.name:'Play Classic 777'
 }
-async function wallet(){
- const res=await fetch(api,{headers})
+async function wallet(pots=false){
+ const res=await fetch(api+(pots?'?pots=forge':''),{headers})
  if(publicPlay&&res.status===401) location.reload()
  if(!res.ok) throw Error('Wallet unavailable')
  return res.json()
@@ -145,17 +147,31 @@ async function openStation(selected){
  table.replaceChildren()
  message.textContent='Opening table…'
  try{
-  let data=await wallet()
+  let data=await wallet(selected.id==='0-3')
   const saved=localStorage.getItem(pending)
   if(saved){
    const replay=await post(JSON.parse(saved))
    // An earlier response may have been superseded in another tab.
-   data=await wallet()
-   if(!data.active&&replay.gross!==undefined) data={...replay,available:data.available}
+   data=await wallet(replay.id==='0-3'||selected.id==='0-3')
+   if(!data.active&&replay.gross!==undefined) data={...data,...replay,available:data.available}
   }
-  data=data.active?{...data.active,available:data.available}:data
+  if(data.active?.id==='0-3'&&!data.pots)data=await wallet(true)
+  data=data.active?{...data.active,available:data.available,pots:data.pots}:data
   station=stations.find(s=>s.id===data.id)||selected
-  if(station.id==='0-0'){
+  if(station.id==='0-3'){
+   if(!forge){
+    const {mountForge}=await import('./forge.js')
+    forge=await mountForge({submit:async move=>{
+     const request={...move,key:crypto.randomUUID()}
+     localStorage.setItem(pending,JSON.stringify(request))
+     return post(request)
+    },leave:refreshLaunch})
+   }
+   if(!cabinet.open)return
+   current=null
+   cabinet.close()
+   forge.show(data)
+  }else if(station.id==='0-0'){
    if(!classic){
     const {makeClassic}=await import('./classic.js')
     classic=makeClassic(async(lines,unit)=>{
@@ -203,10 +219,10 @@ async function send(action){
 launch.onclick=()=>openStation(stations[0])
 async function refreshLaunch(){
  if(!owner){launch.textContent=publicPlay?'Start playing':'Create player to play';return}
- if(busy||cabinet.open||classic?.open) return
+ if(busy||cabinet.open||classic?.open||forge?.open) return
  try{
   const data=await wallet()
-  if(busy||cabinet.open||classic?.open) return
+  if(busy||cabinet.open||classic?.open||forge?.open) return
   if(localStorage.getItem(pending)) launch.textContent='Recover last play'
   else setLaunch(data.active)
  }catch{

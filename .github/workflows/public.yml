@@ -1,7 +1,7 @@
 name: Public player
 on:
   push:
-    branches: [feat/access-player-pilot, feat/bbt-classic-777, main]
+    branches: [feat/access-player-pilot, feat/bbt-classic-777, feat/bbt-cloverforge, main]
     paths:
       - 'production/**'
       - 'public/**'
@@ -44,8 +44,17 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           sleep 1
           node tests/build-classic.mjs
+          node tests/build-forge.mjs
+          FORGE_REVIEW=true python tests/forge_browser.py
           python tests/classic_browser.py
           python production/browser.py
+      - name: Review synthetic cabinet images
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-cloverforge'
+        run: |
+          for w in desktop phone pick bloom vault; do
+            img="production/dist/cabinet-$w.jpg"
+            if [ -f "$img" ]; then base64 -w 3000 "$img" | sed "s/^/CABINET_$w /"; fi
+          done
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
@@ -53,3 +62,6 @@ jobs:
           path: production/dist/worker.js
           if-no-files-found: error
           retention-days: 7
+      - name: Transport reviewed public build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bbt-cloverforge'
+        run: gzip -nc production/dist/worker.js | base64 -w 3000 | sed 's/^/ORBITAL_BUILD /'
