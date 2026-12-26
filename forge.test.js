@@ -122,3 +122,35 @@ for(const bind of [true,false])test('atomic pot, stake isolation, reload, retry 
  assert.equal((await post(bet,crypto.randomUUID(),'q')).status,409)
  db.close()
 })
+
+test('two openings on one pot cannot both spend the last journal position',async t=>{
+ const {db,adapter}=schema()
+ t.after(()=>db.close())
+ db.exec("INSERT INTO players VALUES ('p','p@example.invalid',1)")
+ t.mock.method(crypto,'getRandomValues',bytes=>{bytes[0]=23;return bytes})
+ const url='https://test.invalid/api/game'
+ const post=(key,store=adapter)=>rounds(new Request(url,{method:'POST',
+  headers:{Origin:'https://test.invalid','Idempotency-Key':key},
+  body:JSON.stringify({id,step:0,action:'Spin',...bet})}),store,'p',true)
+ const one=await post(crypto.randomUUID())
+ assert.equal((await one.json()).pot,5)
+ let waiting=0,release
+ const together=new Promise(resolve=>{release=resolve})
+ const barrier={...adapter,async batch(statements){
+  if(++waiting===2)release()
+  await together
+  return adapter.batch(statements)
+ }}
+ const keys=[crypto.randomUUID(),crypto.randomUUID()]
+ const pair=await Promise.all(keys.map(k=>post(k,barrier)))
+ assert.deepEqual(pair.map(r=>r.status).sort(),[200,409])
+ const winner=pair.findIndex(r=>r.ok)
+ const saved=await pair[winner].json()
+ assert.equal(saved.pot,10)
+ assert.deepEqual(await (await post(keys[winner])).json(),saved)
+ const next=await (await post(keys[1-winner])).json()
+ assert.deepEqual([next.pot,next.frame.potPay],[3,176])
+ for(const table of ['reservations','receipts','public_requests','practice_actions']){
+  assert.equal(db.prepare('SELECT count(*) AS n FROM '+table).get().n,3)
+ }
+})
