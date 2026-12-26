@@ -1,3 +1,4 @@
+import {video,validPoker} from './public/poker-rules.js'
 import {bets,isTwin} from './public/twin-rules.js'
 import {advance} from './games.js'
 import {forgeId,forgeBet} from './public/forge-rules.js'
@@ -32,6 +33,12 @@ export async function rounds(req,DB,owner,bindIntent=false){
   if(!forge&&(input.denom!==undefined||input.level!==undefined))return reply({},400)
   const classic=input.lines!==undefined||input.unit!==undefined
   const fields=[input.id,input.round??null,input.step,input.action]
+  const vp=video(input.id)
+  if(input.coin!==undefined||input.count!==undefined){
+   if(!vp||input.step!==0||!validPoker(input.coin,input.count))return reply({},400)
+   fields.push(input.coin,input.count)
+  }
+  if(vp&&(classic||input.step===0&&input.round!==undefined))return reply({},400)
   const twin=isTwin(input.id)
   if(twin){
    if(classic||(input.step===0?(!bets.includes(input.bet)||input.round!==undefined):input.bet!==undefined))return reply({},400)
@@ -50,6 +57,9 @@ export async function rounds(req,DB,owner,bindIntent=false){
   const replay=async row=>{
    const saved=JSON.parse(row.response)
    if(bindIntent&&row.intent!==intent) return reply({},409)
+   if((vp||video(saved.id))&&(saved.id!==input.id||saved.step!==input.step+1||
+      (input.step===0?(input.action!=='Deal'||(input.coin??100)!==(saved.coin??100)||(input.count??1)!==(saved.count??1)):
+       input.round!==saved.round||saved.move&&input.action!==saved.move)))return reply({},409)
    if((twin||isTwin(saved.id))&&(saved.id!==input.id||saved.move!==input.action||
      saved.step!==input.step+1||(input.step===0?saved.stake!==input.bet:saved.round!==input.round)))return reply({},409)
    if((forge||saved.id===forgeId)&&(saved.id!==input.id||saved.move!==input.action||
@@ -82,9 +92,9 @@ export async function rounds(req,DB,owner,bindIntent=false){
   // Derive exposure only from the server engine. Each increase requires a
   // separate reservation in the same transaction as the action and state.
   // Classic settles one atomic reservation for all lines, in minor units.
-  if(forge||twin)output.move=input.action
-  const stake=classic||forge||twin?output.stake:100
-  const units=classic||forge||twin?1:(output.stake??100)/100
+  if(vp||forge||twin)output.move=input.action
+  const stake=vp||classic||forge||twin?output.stake:100
+  const units=vp||classic||forge||twin?1:(output.stake??100)/100
   if(!Number.isInteger(units)||units<prior||units>prior+(state.challenge?2:1)||units>(state.challenge?9:5)) throw Error('Invalid stake transition')
   state.units=units
   const response=JSON.stringify({...output,id,round,step:++state.step})
@@ -98,7 +108,7 @@ export async function rounds(req,DB,owner,bindIntent=false){
     round,owner,key,id,twin?'twin-strike-v1':'cloverforge-v1',owner,id,stake,previousPot?.seq??0,owner,stake))
   }else for(let i=running?prior:0;i<units;i++){
    const requestId=running&&i>prior?key+'-raise':key
-   batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,?,?)",leg(i),owner,requestId,id,classic?'classic-777-v1':'floor-v4',stake))
+   batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,?,?)",leg(i),owner,requestId,id,vp?'video-poker-v2':classic?'classic-777-v1':'floor-v4',stake))
   }
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
   if(bindIntent) batch.push(sql('INSERT INTO public_requests(request_id,intent) VALUES(?,?)',key,intent))

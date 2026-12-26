@@ -24,7 +24,7 @@ with sync_playwright() as p:
         def click(name):
             page.get_by_role('button',name=name,exact=True).click()
         def ready():
-            page.wait_for_selector('.cabinet[open] #actions button, .classic[open] .c7-go:enabled',timeout=14000)
+            page.wait_for_selector('.cabinet[open] #actions button:enabled, .classic[open] .c7-go:enabled',timeout=14000)
         def api(path, body=None, extra=None):
             headers={'X-Casino':'1','Origin':origin,**(extra or {})}
             if body is None: return context.request.get(origin+'/api/'+path,headers=headers)
@@ -142,6 +142,15 @@ with sync_playwright() as p:
             else:
                 assert page.locator('#title').inner_text()==title
             balance=wallet()['available']
+            if i>=15:
+                expect(page.locator('.vp tbody tr')).to_have_count([9,10,11][i-15])
+                page.get_by_label('Coin value',exact=True).select_option('25')
+                click('Bet Max')
+                expect(page.locator('.vp-cost')).to_have_text('1.25')
+                expect(page.locator('.vp tbody tr:first-child .vp-active')).to_have_text('4,000')
+                click('Credits ⇄')
+                expect(page.locator('.vp tbody tr:first-child .vp-active')).to_have_text('1,000.00')
+                click('bbtUSD ⇄')
             click('Spin' if i<6 else 'Red' if i<8 else 'Roll' if i==12 else 'Player' if i==14 else 'Deal')
             ready()
             if i==0:
@@ -184,11 +193,15 @@ with sync_playwright() as p:
                 click('Resume '+title)
                 ready()
                 assert page.locator('#title').inner_text()==title
+                expect(page.locator('.vp-cost')).to_have_text('1.25')
+                expect(page.get_by_label('Coin value',exact=True)).to_be_disabled()
                 assert cards.all_inner_texts()==hand
                 assert page.locator('#balance').inner_text()==credits
                 assert page.locator('#table [aria-pressed=true]').all_inner_texts()==[hand[0],hand[4]]
                 click('Draw')
                 ready()
+                expect(page.locator('.vp .piece.card')).to_have_count(5)
+                assert cards.all_inner_texts()[::4]==hand[::4]
             for _ in range(100):
                 if i==0 or any(x in page.locator('#message').inner_text() for x in ['Lost','Returned','Push']): break
                 click('Stand' if i<12 else 'Roll' if i==12 else 'Check')

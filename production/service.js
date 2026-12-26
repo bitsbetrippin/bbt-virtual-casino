@@ -113,6 +113,7 @@ const assets = new Set(['/','/index.html','/app.js','/stations.js','/floor.js','
   '/practice-rules.js','/results.js','/style.css','/floor.webp','/cabinets.webp',
   '/classic-math.js','/classic-art.js','/classic-reels.js','/classic.js','/classic.css','/club-777.jpg',
   '/forge.js','/forge-art.js','/forge-rules.js','/forge.css','/forge-tiles.jpg','/forge-vale.jpg',
+  '/poker.js','/poker-art.js','/poker-rules.js','/poker.css',
   '/twin.js','/twin-rules.js','/twin.css',
   '/twin-barlow.ttf',
   '/twin-sea.jpg',
