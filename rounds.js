@@ -1,3 +1,4 @@
+import {bets,isTwin} from './public/twin-rules.js'
 import {advance} from './games.js'
 import {forgeId,forgeBet} from './public/forge-rules.js'
 const reply = (data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
@@ -14,6 +15,12 @@ export async function rounds(req,DB,owner,bindIntent=false){
      WHERE r.rowid IN (SELECT max(rowid) FROM reservations WHERE player_id=? AND game=? GROUP BY stake)`,owner,forgeId).first()
     data.pots=JSON.parse(row.pots)
    }
+   if(new URL(req.url).searchParams.get('pots')==='twin'){
+    const row=await sql(`SELECT json_group_object(r.game||':'||r.stake,json_extract(a.response,'$.pot')) AS pots
+     FROM reservations r JOIN practice_actions a ON a.request_id=r.request_id
+     WHERE r.rowid IN (SELECT max(rowid) FROM reservations WHERE player_id=? AND game IN ('0-4','0-5') GROUP BY game,stake)`,owner).first()
+    data.pots=JSON.parse(row.pots)
+   }
    return reply(data)
   }
   if(req.method !== 'POST' || req.headers.get('Origin') !== new URL(req.url).origin) return reply({},403)
@@ -25,6 +32,11 @@ export async function rounds(req,DB,owner,bindIntent=false){
   if(!forge&&(input.denom!==undefined||input.level!==undefined))return reply({},400)
   const classic=input.lines!==undefined||input.unit!==undefined
   const fields=[input.id,input.round??null,input.step,input.action]
+  const twin=isTwin(input.id)
+  if(twin){
+   if(classic||(input.step===0?(!bets.includes(input.bet)||input.round!==undefined):input.bet!==undefined))return reply({},400)
+   fields.push(input.bet)
+  }else if(input.bet!==undefined)return reply({},400)
   if(forge){
    if(classic||input.step===0&&(!forgeBet(input.denom,input.level)||input.round!==undefined)||
       input.step!==0&&(input.denom!==undefined||input.level!==undefined))return reply({},400)
@@ -38,6 +50,8 @@ export async function rounds(req,DB,owner,bindIntent=false){
   const replay=async row=>{
    const saved=JSON.parse(row.response)
    if(bindIntent&&row.intent!==intent) return reply({},409)
+   if((twin||isTwin(saved.id))&&(saved.id!==input.id||saved.move!==input.action||
+     saved.step!==input.step+1||(input.step===0?saved.stake!==input.bet:saved.round!==input.round)))return reply({},409)
    if((forge||saved.id===forgeId)&&(saved.id!==input.id||saved.move!==input.action||
      saved.step!==input.step+1||(input.step===0?(saved.denom!==input.denom||saved.level!==input.level):saved.round!==input.round)))return reply({},409)
    if((classic||saved.lines!==undefined)&&(saved.id!==input.id||saved.unit!==input.unit||
@@ -55,11 +69,11 @@ export async function rounds(req,DB,owner,bindIntent=false){
   const lastSQL='SELECT max(rowid) FROM reservations WHERE player_id=? AND game=? AND stake=?'
   const priorPot=async stake=>sql(`SELECT r.rowid AS seq,json_extract(a.response,'$.pot') AS pot
    FROM reservations r JOIN practice_actions a ON r.request_id=a.request_id
-   WHERE r.rowid=(${lastSQL})`,owner,forgeId,stake).first()
+   WHERE r.rowid=(${lastSQL})`,owner,input.id,stake).first()
   let previousPot
-  if(forge&&!running){
-   previousPot=await priorPot(forgeBet(input.denom,input.level))
-   state.pot=previousPot?.pot??0
+  if((forge||twin)&&!running){
+   previousPot=await priorPot(twin?input.bet:forgeBet(input.denom,input.level))
+   state.pot=twin?JSON.parse(previousPot?.pot??'null'):previousPot?.pot??0
   }
   const prior=state.units||1
   const output=advance(state,input.action,input)
@@ -68,20 +82,20 @@ export async function rounds(req,DB,owner,bindIntent=false){
   // Derive exposure only from the server engine. Each increase requires a
   // separate reservation in the same transaction as the action and state.
   // Classic settles one atomic reservation for all lines, in minor units.
-  if(forge)output.move=input.action
-  const stake=classic||forge?output.stake:100
-  const units=classic||forge?1:(output.stake??100)/100
+  if(forge||twin)output.move=input.action
+  const stake=classic||forge||twin?output.stake:100
+  const units=classic||forge||twin?1:(output.stake??100)/100
   if(!Number.isInteger(units)||units<prior||units>prior+(state.challenge?2:1)||units>(state.challenge?9:5)) throw Error('Invalid stake transition')
   state.units=units
   const response=JSON.stringify({...output,id,round,step:++state.step})
   const batch=[]
   const leg=i=>i===0?round:round+'-extra-'+i
-  if(forge&&!running){
+  if((forge||twin)&&!running){
    // A stale opening must fail the entire batch, including the action.
    batch.push(sql(`INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake)
-    VALUES(?,?,?,?,'cloverforge-v1',CASE WHEN COALESCE((${lastSQL}),0)=?
+    VALUES(?,?,?,?,?,CASE WHEN COALESCE((${lastSQL}),0)=?
       AND NOT EXISTS (SELECT 1 FROM practice_active WHERE player_id=?) THEN ? ELSE NULL END)`,
-    round,owner,key,id,owner,id,stake,previousPot?.seq??0,owner,stake))
+    round,owner,key,id,twin?'twin-strike-v1':'cloverforge-v1',owner,id,stake,previousPot?.seq??0,owner,stake))
   }else for(let i=running?prior:0;i<units;i++){
    const requestId=running&&i>prior?key+'-raise':key
    batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,?,?)",leg(i),owner,requestId,id,classic?'classic-777-v1':'floor-v4',stake))
@@ -99,7 +113,7 @@ export async function rounds(req,DB,owner,bindIntent=false){
   catch(error){
    const retry=await lookup()
    if(retry) return replay(retry)
-   if(forge&&!running&&(await priorPot(stake))?.seq!==previousPot?.seq)return reply({},409)
+   if((forge||twin)&&!running&&(await priorPot(stake))?.seq!==previousPot?.seq)return reply({},409)
    if(await balance()<stake||running||await active()||String(error).includes('UNIQUE')) return reply({},409)
    throw error
   }

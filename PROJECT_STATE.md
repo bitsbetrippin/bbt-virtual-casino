@@ -1,4 +1,8 @@
-# BBT Virtual Casino v0.2.0-alpha.12
+# BBT Virtual Casino v0.2.0-alpha.13
+
+## Release candidate · December 26, 2026 Central time
+
+[Twin Strike](docs/TWIN-STRIKE.md) adds two wallet-backed games on top of PR #13. Local wallet and cabinet checks passed. CI and hosted verification pending. No schema change. See the game notes before rollback.
 
 ## Live release · December 25, 2026 Central time
 

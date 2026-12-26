@@ -1,3 +1,5 @@
+import {playTwin} from './twin.js'
+import {isTwin} from './public/twin-rules.js'
 import {stations} from './public/stations.js'
 import {forgeId,playForge} from './public/forge-rules.js'
 
@@ -78,6 +80,7 @@ export function advance(state,action,bet={}){
  const {id}=state
  const station=stations.find(s=>s.id===id)
  if(!station) return null
+ if(isTwin(id))return playTwin(state,action,bet,random)
  if(id===forgeId)return playForge(state,action,bet,random)
  if(bet.denom!==undefined||bet.level!==undefined)return null
  const start=!state.step

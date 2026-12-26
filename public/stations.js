@@ -1,5 +1,5 @@
 export const zones = [
- ['Slots',24,17,['BBT Classic 777','Count Cashula',"Dragon’s Tax Return",'BBT Cloverforge']],
+ ['Slots',24,17,['BBT Classic 777','Count Cashula',"Dragon’s Tax Return",'BBT Cloverforge','Department of War Chest','Earth’s Last Stand']],
  ['Slots',76,17,['Three Wolves, One Moon','Proof of Luck','Galactic Loot Syndicate']],
  ['Roulette',20,36,['European roulette']],
  ['Roulette',19,54,['American roulette']],
@@ -15,4 +15,4 @@ export const zones = [
 export const stations = zones.flatMap(([zone,x,y,names],i)=>
  names.map((name,j)=>({zone,x,y,name,id:i+'-'+j,status:'preview'})))
  // Preserve the original 18 directory and artwork indices.
- .sort((a,b)=>Number(a.id==='0-3')-Number(b.id==='0-3'))
+ .sort((a,b)=>Number(/^0-[345]$/.test(a.id))-Number(/^0-[345]$/.test(b.id)))
