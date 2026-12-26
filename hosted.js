@@ -10,7 +10,7 @@ export async function accountId({iss,sub}){
  return 'access-'+Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
 }
 
-export async function hosted(req,db,claims){
+export async function hosted(req,db,claims,bindIntent=false){
  const url=new URL(req.url)
  if(req.headers.get('X-Casino')!=='1') return reply({},403)
  if(!['GET','POST'].includes(req.method)) return reply({},405)
@@ -23,7 +23,7 @@ export async function hosted(req,db,claims){
  if(url.pathname==='/api/game'){
   if(!player) return reply({error:'registration required'},403)
   if(req.headers.get('X-Player')!==id) return reply({},409)
-  return rounds(req,db,id)
+  return rounds(req,db,id,bindIntent)
  }
  if(req.method==='GET') return reply(player||{id,registered:false})
  const input=await req.json().catch(()=>null)

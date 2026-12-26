@@ -1,4 +1,5 @@
-import {mountProfile} from './profile.js'
+const publicPlay=document.body.dataset.identity==='passkey'
+const {mountProfile}=await import(publicPlay?'./player.js':'./profile.js')
 import {reveal} from './results.js'
 import {slots,wheel} from './practice-rules.js'
 import {stations} from './stations.js'
@@ -13,7 +14,7 @@ const money=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2})+' bbtUS
 const cabinet=document.createElement('dialog')
 cabinet.className='cabinet'
 cabinet.setAttribute('aria-labelledby','title')
-cabinet.innerHTML=`<form method="dialog"><button>Floor</button></form><small>ORBITAL · PRACTICE</small>
+cabinet.innerHTML=`<form method="dialog"><button>Floor</button></form><small>ORBITAL · ${publicPlay?'SINGLE PLAYER':'PRACTICE'}</small>
 <div class="marquee" aria-hidden="true"></div><h2 id="title"></h2><strong id="balance"></strong>
 <div id="table"></div><p id="message" role="status"></p><div id="actions"></div>
 <p id="rules"></p><small>1 bbtUSD base stake · Fictional credits only</small>`
@@ -24,7 +25,7 @@ const launch=document.createElement('button')
 launch.id='resume'
 launch.textContent='Open practice'
 get('header').append(launch)
-get('footer span:first-child').textContent='ORBITAL / PRACTICE'
+get('footer span:first-child').textContent=publicPlay?'ORBITAL / PLAY':'ORBITAL / PRACTICE'
 get('footer span:last-child').textContent='Single player · Fictional bbtUSD · No cash value'
 get('dialog p').textContent='Select a station to play'
 let busy=false,station,current
@@ -41,7 +42,8 @@ function setLaunch(active){
 }
 async function wallet(){
  const res=await fetch(api,{headers})
- if(!res.ok) throw Error('Practice unavailable')
+ if(publicPlay&&res.status===401) location.reload()
+ if(!res.ok) throw Error('Wallet unavailable')
  return res.json()
 }
 // Keep unsubmitted holds local to this tab and exact round. They have no
@@ -163,6 +165,7 @@ function clearPending(request){
 }
 async function post(request){
  const res=await fetch(api,{method:'POST',headers:{...headers,'Idempotency-Key':request.key},body:JSON.stringify(request)})
+ if(publicPlay&&res.status===401) location.reload()
  if(res.status===409||res.status===400) clearPending(request)
  if(!res.ok) throw Error()
  const data=await res.json()
@@ -185,7 +188,7 @@ async function send(action){
 }
 launch.onclick=()=>openStation(stations[0])
 async function refreshLaunch(){
- if(!owner){launch.textContent='Create player to play';return}
+ if(!owner){launch.textContent=publicPlay?'Start playing':'Create player to play';return}
  if(busy||cabinet.open) return
  try{
   const data=await wallet()
@@ -193,7 +196,7 @@ async function refreshLaunch(){
   if(localStorage.getItem(pending)) launch.textContent='Recover last play'
   else setLaunch(data.active)
  }catch{
-  if(!busy&&!cabinet.open) launch.textContent='Reconnect to practice'
+  if(!busy&&!cabinet.open) launch.textContent=publicPlay?'Reload to sign in':'Reconnect to practice'
  }
 }
 refreshLaunch()

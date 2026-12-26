@@ -1,13 +1,26 @@
 name: Public player
 on:
   push:
-    branches: [feat/access-player-pilot]
+    branches: [feat/access-player-pilot, main]
+    paths:
+      - 'production/**'
+      - 'public/**'
+      - '*.js'
+      - 'migrations/**'
+      - '.github/workflows/public.yml'
+  pull_request:
+    paths:
+      - 'production/**'
+      - 'public/**'
+      - '*.js'
+      - 'migrations/**'
+      - '.github/workflows/public.yml'
 permissions:
   contents: read
 jobs:
-  dependencies:
+  passkeys:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,9 +28,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test production/schema.test.js
-      - name: Resolve public worker dependency lock for review
-        working-directory: production
+      - run: npm ci --prefix production --ignore-scripts --no-fund --no-audit
+      - run: node --test production/*.test.js
+      - name: Bundle only the public Worker
         run: |
-          npm install --ignore-scripts --package-lock-only --no-fund --no-audit
-          node -e "console.log('LOCK_JSON ' + JSON.stringify(require('./package-lock.json')))"
+          production/node_modules/.bin/esbuild production/entry.js --bundle --minify --format=esm --platform=browser --target=es2022 --external:node:* --outfile=production/dist/worker.js
+          sha256sum production/dist/worker.js
+      - name: Exercise user-verified passkeys and all stations over isolated HTTPS
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout "$RUNNER_TEMP/local.key" -out "$RUNNER_TEMP/local.crt" 2>/dev/null
+          node production/loopback.js "$RUNNER_TEMP/local.crt" "$RUNNER_TEMP/local.key" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          sleep 1
+          python production/browser.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: orbital-worker
+          path: production/dist/worker.js
+          if-no-files-found: error
+          retention-days: 7
+      - name: Transport the reviewed public build for initial deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/access-player-pilot'
+        run: |
+          gzip -nc production/dist/worker.js | base64 -w 3000 | sed 's/^/ORBITAL_BUILD /'

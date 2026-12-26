@@ -77,3 +77,19 @@ spin table (0004) and local keys and sessions (0006). Test with
 `node --test production/schema.test.js`. The CI dependency resolution step
 collects a public package lock for review. This checkpoint changes no hosted
 route, identity or database. Revert the code alone to withdraw the proposal.
+
+## Alpha 10 · Public player implementation
+
+The production entry is production/entry.js. It shares the server-side game
+engine, existing registration trigger and append-only wallet. It accepts
+neither Access assertions nor local keys. A user-verified passkey assertion
+is required even for the first session. A profile creates one grant.
+The browser can recover a hand after sign-out. Retrying a request with
+different game parameters now fails on the public service.
+
+Local checks cover schema, session lifecycle, origin, rate control, ledger
+and request conflicts. CI builds from the locked production dependencies
+and runs production/browser.py on localhost with disposable virtual
+authenticators. A local pass is insufficient to publish the Games link.
+Release pending. Keep public play off or restore the prior compatible code
+to roll back. Retain all credentials, hands and ledger records.

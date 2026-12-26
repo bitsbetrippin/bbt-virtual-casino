@@ -1,7 +1,7 @@
 import {advance} from './games.js'
 const reply = (data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 // Both entry points authenticate and choose the wallet before calling here.
-export async function rounds(req,DB,owner){
+export async function rounds(req,DB,owner,bindIntent=false){
   const sql = (query,...args)=>DB.prepare(query).bind(...args)
   const balance = async()=> (await sql("SELECT available FROM balances WHERE player_id=?",owner).first()).available
   const active=()=>sql("SELECT * FROM practice_active WHERE player_id=?",owner).first()
@@ -11,13 +11,16 @@ export async function rounds(req,DB,owner){
   if(req.method !== 'POST' || req.headers.get('Origin') !== new URL(req.url).origin) return reply({},403)
   const key = req.headers.get('Idempotency-Key')
   if(!key || !/^[0-9a-f-]{36}$/.test(key)) return reply({},400)
-  const lookup=()=>sql('SELECT a.response FROM practice_actions a JOIN reservations r USING(round_id) WHERE a.request_id=? AND r.player_id=?',key,owner).first()
-  const replay=async row=>reply({...JSON.parse(row.response),available:await balance()})
+  const input=await req.json().catch(()=>null)
+  if(!input||typeof input.action!=='string') return reply({},400)
+  const intent=JSON.stringify([input.id,input.round??null,input.step,input.action])
+  const lookup=()=>sql(`SELECT a.response${bindIntent?',i.intent':''} FROM practice_actions a
+    JOIN reservations r USING(round_id) ${bindIntent?'LEFT JOIN public_requests i ON i.request_id=a.request_id':''}
+    WHERE a.request_id=? AND r.player_id=?`,key,owner).first()
+  const replay=async row=>bindIntent&&row.intent!==intent?reply({},409):reply({...JSON.parse(row.response),available:await balance()})
   const previous=await lookup()
   if(previous) return replay(previous)
   const running=await active()
-  const input=await req.json().catch(()=>null)
-  if(!input||typeof input.action!=='string') return reply({},400)
   if(running?.round_id!==input.round) return reply({},409)
   const state=running?JSON.parse(running.state):{id:input.id,round:crypto.randomUUID(),step:0}
   if(state.id!==input.id||state.step!==input.step) return reply({},409)
@@ -38,6 +41,7 @@ export async function rounds(req,DB,owner){
    batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v4',100)",leg(i),owner,requestId,id))
   }
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
+  if(bindIntent) batch.push(sql('INSERT INTO public_requests(request_id,intent) VALUES(?,?)',key,intent))
   if(output.gross!==undefined){
    const payouts=output.payouts||Array(units).fill(output.gross/units)
    if(payouts.length!==units||!payouts.every(Number.isInteger)||payouts.reduce((a,b)=>a+b,0)!==output.gross) throw Error('Invalid settlement')
@@ -52,5 +56,5 @@ export async function rounds(req,DB,owner){
    if(await balance()<100||running||await active()||String(error).includes('UNIQUE')) return reply({},409)
    throw error
   }
-  return replay({response})
+  return replay({response,intent})
  }

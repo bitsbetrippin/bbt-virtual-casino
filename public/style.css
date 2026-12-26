@@ -41,3 +41,9 @@ header a{color:#96e5f0;text-decoration:none;font-weight:600}
 .marquee{clear:both;margin:16px 0 10px;border-radius:10px;aspect-ratio:2.1;background:#09202e url("cabinets.webp") no-repeat;background-size:204% auto;box-shadow:inset 0 0 0 1px #fff3,inset 0 -14px 24px #02061750}
 .cabinet form{position:sticky;top:0;z-index:2}
 .cabinet #actions{position:sticky;bottom:0;background:#081324;border-radius:12px;z-index:1}
+
+.member{background:linear-gradient(150deg,#123248,#06121f 58%);border-color:#5abecb;box-shadow:0 20px 80px #000b}
+.member small{letter-spacing:.16em;color:#8eecf4}.member h2{margin-top:14px}.member p{line-height:1.55;font-size:15px}
+.member [data-op]{width:100%;margin:5px 0;min-height:46px}.member .primary{background:#78f5ed;color:#062335}
+.member [role=status]{color:#ffde93}.member button:disabled{opacity:.65}
+@media(max-width:560px){header{gap:8px}header button{padding:11px;font-size:13px}header h1{order:-1;width:100%}#player{max-width:100%;overflow-wrap:anywhere}}
