@@ -121,6 +121,36 @@ with sync_playwright() as p:
         assert page.locator('[data-paid]').inner_text()==f"{settled[0]['gross']/100:,.2f}"
         assert page.evaluate("localStorage.getItem('bbt.floor.pending')") is None
         print(width,'settled spin recovered',flush=True)
+        click('Floor')
+        click('Play Cloverforge')
+        forge=page.locator('.forge')
+        expect(forge).to_be_visible(timeout=12000)
+        expect(forge.locator('[data-cost]')).to_have_text('0.88')
+        before=settled[0]['available']
+        settled.clear()
+        page.route('**/api/practice',disconnect,times=1)
+        click('Spin')
+        expect(forge.locator('[data-event]')).to_contain_text('Interrupted',timeout=12000)
+        assert settled[0]['stake']==88
+        page.reload()
+        click('Recover last play')
+        expect(forge).to_be_visible(timeout=12000)
+        expect(forge.locator('[data-credit]')).to_have_text(f"{settled[0]['available']/100:,.2f}")
+        assert page.evaluate("localStorage.getItem('bbt.floor.pending')") is None
+        result=settled[0]
+        for step in range(1,13):
+            if 'gross' in result:break
+            move=result['actions'][0]
+            with page.expect_response(lambda r:r.url.endswith('/api/practice') and r.request.method=='POST') as response:
+                if move=='Free':click('Free spin')
+                elif move.startswith('Pick'):click('Ingot 1')
+                else:click('Rune '+str(int(move[-1])+1))
+            result=response.value.json()
+            expect(forge).to_have_attribute('data-sequence',str(step),timeout=14000)
+            expect(forge.locator('[data-event]')).not_to_contain_text('Interrupted')
+        assert before-88+result['gross']==result['available']
+        expect(forge.locator('[data-return]')).to_have_text(f"{result['gross']/100:,.2f}")
+        print(width,'Cloverforge recovered after a dropped response',flush=True)
         page.close()
     # Device-local registration, wallet isolation and restoration after logout.
     page=browser.new_page(viewport={'width':390,'height':844})
@@ -137,7 +167,7 @@ with sync_playwright() as p:
     press('Continue to floor')
     expect(page.locator('#player')).to_have_text('Orbit One')
     expect(page.locator('body')).to_have_class('quiet')
-    press('All 18 stations')
+    press('All 19 stations')
     page.locator('li button').nth(15).click()
     expect(page.locator('#balance')).to_have_text('5,000.00 bbtUSD')
     press('Deal')
@@ -165,7 +195,7 @@ with sync_playwright() as p:
     page.locator('#reduce').uncheck()
     press('Save profile')
     expect(page.locator('#player')).to_have_text('Orbit Two')
-    press('All 18 stations')
+    press('All 19 stations')
     page.locator('li button').nth(6).click()
     press('Red')
     expect(page.locator('.pocket')).to_have_count(1)

@@ -27,6 +27,6 @@ test('health and default deny',async()=>{
  assert.equal(call('wallet').status,404)
 })
 test('station inventory',()=>{
- assert.equal(new Set(stations.map(s=>s.name)).size,18)
- assert.equal(stations.filter(s=>s.zone==='Slots').length,6)
+ assert.equal(new Set(stations.map(s=>s.name)).size,19)
+ assert.equal(stations.filter(s=>s.zone==='Slots').length,7)
 })

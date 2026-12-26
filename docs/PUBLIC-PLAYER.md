@@ -1,5 +1,9 @@
 # Public player
 
+## Current release
+
+[Alpha 12](CLOVERFORGE.md) adds Cloverforge to the same passkey account and wallet. A player can leave and return to a free series or a partially opened vault. The existing starting grant and session rules still apply. [Hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51902471538) checked all 19 stations in desktop and mobile layouts.
+
 ## First production deployment
 
 The release is built from d8afb86. Both public-player builds produced the
@@ -37,7 +41,7 @@ runs a full Chromium test over isolated localhost HTTPS and SQLite. The
 separate hosted verification uses the deployed revision, normal
 certificate validation, new synthetic passkeys and real D1 records. It
 will not run on a pull request or a normal push. Never delete ledger
-rows or log test session cookies. [hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51895283101)
+rows or log test session cookies. [Alpha 11 hosted Chromium](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51895283101)
 passed and the website card is live. See the [integration guide](BBT-GAMES.md).
 
 To stop writes set the private public-play flag to false on the same

@@ -1,4 +1,5 @@
 import {stations} from './public/stations.js'
+import {forgeId,playForge} from './public/forge-rules.js'
 
 function random(limit){
  const bytes=new Uint32Array(1)
@@ -77,6 +78,8 @@ export function advance(state,action,bet={}){
  const {id}=state
  const station=stations.find(s=>s.id===id)
  if(!station) return null
+ if(id===forgeId)return playForge(state,action,bet,random)
+ if(bet.denom!==undefined||bet.level!==undefined)return null
  const start=!state.step
  const done=(text,gross,extra={})=>({text,gross,...extra})
  const wait=(text,actions,extra={})=>({text,actions,...extra})

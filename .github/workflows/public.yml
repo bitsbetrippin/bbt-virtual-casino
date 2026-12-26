@@ -1,7 +1,7 @@
 name: Public player
 on:
   push:
-    branches: [feat/access-player-pilot, feat/bbt-classic-777, main]
+    branches: [feat/access-player-pilot, feat/bbt-classic-777, feat/bbt-cloverforge, main]
     paths:
       - 'production/**'
       - 'public/**'
@@ -44,6 +44,9 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           sleep 1
           node tests/build-classic.mjs
+          node tests/build-forge.mjs
+          node tests/forge-motion.mjs
+          python tests/forge_browser.py
           python tests/classic_browser.py
           python production/browser.py
       - uses: actions/upload-artifact@v4

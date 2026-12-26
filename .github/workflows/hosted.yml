@@ -1,19 +1,19 @@
-name: Hosted Classic 777 verification
+name: Hosted Cloverforge verification
 on:
   push:
-    branches: [feat/bbt-classic-777]
+    branches: [feat/bbt-cloverforge]
     paths: ['.github/workflows/hosted.yml']
 permissions:
   contents: read
 jobs:
   external:
-    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Classic 777 passkeys and settlement on 464de2c' && github.run_attempt == '1'
+    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Cloverforge passkeys and settlement on 6f73acb' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb
+          ref: 6f73acb9b86ef2f785a8b3b5f3fb94e6764c6006
           persist-credentials: false
       - name: Install isolated browser
         run: |
@@ -21,5 +21,44 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify real HTTPS origin with two disposable passkeys
         env:
-          VERIFY_RELEASE: 464de2c24c6b77dd469cb7b11484f7e5ea1dd3bb
+          VERIFY_RELEASE: 6f73acb9b86ef2f785a8b3b5f3fb94e6764c6006
         run: python production/browser.py
+      - name: Verify the live BBT Games round trip and Block Runner
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          from urllib.parse import urlparse
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width in (1440,390):
+                  page=browser.new_page(viewport={'width':width,'height':860},
+                      is_mobile=width==390,has_touch=width==390)
+                  page.set_default_timeout(18000)
+                  def read_only(route):
+                      req=route.request
+                      if req.method in ('GET','HEAD') and urlparse(req.url).hostname in ('bitsbetrippin.io','www.bitsbetrippin.io','casino.bitsbetrippin.io'):
+                          route.continue_()
+                      else:
+                          route.abort()
+                  page.route('**/*',read_only)
+                  games='https://bitsbetrippin.io/games.html'
+                  casino='https://casino.bitsbetrippin.io/'
+                  assert page.goto(games,wait_until='domcontentloaded').ok
+                  directory=page.url
+                  assert urlparse(directory).path.rstrip('/') in ('/games','/games.html')
+                  page.locator('a[href="'+casino+'"]').click()
+                  expect(page).to_have_url(casino)
+                  expect(page.locator('#all')).to_have_text('All 19 stations')
+                  expect(page.get_by_role('button',name='Play Cloverforge')).to_be_visible()
+                  page.locator('header a[href="'+games+'"]').click()
+                  expect(page).to_have_url(directory)
+                  canvas=page.locator('#game')
+                  expect(canvas).to_be_visible()
+                  if width==390:canvas.tap()
+                  else:canvas.click()
+                  page.wait_for_function("Number(document.querySelector('#hudScore').textContent)>0")
+                  page.keyboard.press('Space')
+                  print(width,'BBT Games round trip and Block Runner score movement passed',flush=True)
+                  page.close()
+              browser.close()
+          PY

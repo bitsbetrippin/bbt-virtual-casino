@@ -236,7 +236,45 @@ with sync_playwright() as p:
         assert page.evaluate("key=>localStorage.getItem('bbt.floor.pending.'+key)",owner) is None
         print(width,'settled spin recovered',flush=True)
         click('Floor')
+        click('Play Cloverforge')
+        forge=page.locator('.forge')
+        expect(forge).to_be_visible(timeout=12000)
+        assert page.locator('[data-tour]').count()==0
+        expect(page.locator('[data-cost]')).to_have_text('0.88')
+        page.get_by_label('Denomination',exact=True).select_option('500')
+        click('5×')
+        expect(page.locator('[data-cost]')).to_have_text('2,200.00')
+        page.get_by_label('Denomination',exact=True).select_option('5')
+        click('2×')
+        expect(page.locator('[data-cost]')).to_have_text('8.80')
+        click('Paytable')
+        expect(page.locator('.cf-pays canvas')).to_have_count(8)
+        click('Close')
+        before=wallet()['available']
+        page.on('response',receipt)
+        click('Spin')
+        expect(forge).to_have_attribute('data-sequence','1',timeout=18000)
+        expect(page.locator('[data-event]')).not_to_contain_text('Interrupted')
+        print(width,'Cloverforge fps',forge.get_attribute('data-fps'),'peak gap',forge.get_attribute('data-gap'),flush=True)
+        assert last[0]['id']=='0-3' and last[0]['stake']==880
+        assert float(forge.get_attribute('data-fps'))>0
+        for step in range(2,15):
+            if not last[0].get('actions'):break
+            move=last[0]['actions'][0]
+            if move=='Free':click('Free spin')
+            elif move.startswith('Pick'):click('Ingot 1')
+            else:click('Rune '+str(int(move[-1])+1))
+            expect(forge).to_have_attribute('data-sequence',str(step),timeout=18000)
+            expect(page.locator('[data-event]')).not_to_contain_text('Interrupted')
+        assert wallet()['active'] is None
+        assert before-880+last[0]['gross']==last[0]['available']==wallet()['available']
+        expect(forge.locator('[data-credit]')).to_have_text(f"{last[0]['available']/100:,.2f}")
+        expect(forge.locator('[data-return]')).to_have_text(f"{last[0]['gross']/100:,.2f}")
+        assert api('game?pots=forge',extra=headers).json()['pots']['880']==last[0]['pot']
+        print(width,'Cloverforge settled, pot and wallet reconciled',flush=True)
+        click('Floor')
+        page.remove_listener('response',receipt)
         logout()
-        print(width,'all 18 complete, signed out',flush=True)
+        print(width,'all 19 complete, signed out',flush=True)
         context.close()
     browser.close()

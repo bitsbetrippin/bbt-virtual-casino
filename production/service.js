@@ -111,13 +111,14 @@ async function authenticate(req, db, webauthn, input, origin, path) {
 
 const assets = new Set(['/','/index.html','/app.js','/stations.js','/floor.js','/player.js',
   '/practice-rules.js','/results.js','/style.css','/floor.webp','/cabinets.webp',
-  '/classic-math.js','/classic-art.js','/classic-reels.js','/classic.js','/classic.css','/club-777.jpg'])
+  '/classic-math.js','/classic-art.js','/classic-reels.js','/classic.js','/classic.css','/club-777.jpg',
+  '/forge.js','/forge-art.js','/forge-rules.js','/forge.css','/forge-tiles.jpg','/forge-vale.jpg'])
 async function route(req, env, webauthn) {
   const {origin,pathname,protocol} = new URL(req.url)
   if (protocol !== 'https:' || origin !== env.CASINO_ORIGIN) return reply(404)
   const enabled = env.ALLOW_PUBLIC_PLAY === 'true' && !!env.CASINO_DB && !!env.AUTH_LIMIT && !!env.PLAY_LIMIT
   if (pathname === '/api/health' && req.method === 'GET') {
-    return reply(200,{version:'0.2.0-alpha.11',build:env.RELEASE,play:enabled,identity:'passkey'})
+    return reply(200,{version:'0.2.0-alpha.12',build:env.RELEASE,play:enabled,identity:'passkey'})
   }
   if (assets.has(pathname) && ['GET','HEAD'].includes(req.method)) {
     const asset = await env.ASSETS.fetch(new Request(req.url,{method:req.method}))
