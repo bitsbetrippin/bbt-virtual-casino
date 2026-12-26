@@ -17,3 +17,6 @@ No migrations. Keep Alpha 13 serving production until review. Before a future ro
 ## Verification
 
 Run Node tests including production/poker.test.js. Cases exercise the three schedules, every denomination and credit level, 32 masks, duplicate draws, stale or malformed requests, account boundaries, payout agreement and legacy recovery. Practice and public browser runs choose five quarter credits, switch the payout display, hold two cards, reload and draw at both widths. Check the pull request for run results.
+
+## Alpha 14 candidate
+The reviewed cabinet is unchanged from e1b0232. The release test checks each displayed balance before and after reserving five 0.25 credits, reloads the two holds, checks the returned amount, and replays the same draw. All accounts are isolated test accounts. Alpha 13 Worker 91a66c4a remains the rollback target after variable-bet hands drain. No schema changes.

@@ -143,6 +143,7 @@ with sync_playwright() as p:
                 assert page.locator('#title').inner_text()==title
             balance=wallet()['available']
             if i>=15:
+                expect(page.locator('#balance')).to_have_text(f"{balance/100:,.2f} bbtUSD")
                 expect(page.locator('.vp tbody tr')).to_have_count([9,10,11][i-15])
                 page.get_by_label('Coin value',exact=True).select_option('25')
                 click('Bet Max')
@@ -182,6 +183,9 @@ with sync_playwright() as p:
                 expect(page.locator('#message')).to_contain_text('Flop')
                 expect(page.locator('#balance')).to_have_text(credits)
             if i>=15:
+                opening=last[0]
+                assert opening['stake']==125 and opening['available']==balance-125
+                expect(page.locator('#balance')).to_have_text(f"{(balance-125)/100:,.2f} bbtUSD")
                 cards=page.locator('#table button')
                 expect(cards).to_have_count(5)
                 expect(page.locator('#table [aria-pressed=true]')).to_have_count(0)
@@ -198,8 +202,16 @@ with sync_playwright() as p:
                 assert cards.all_inner_texts()==hand
                 assert page.locator('#balance').inner_text()==credits
                 assert page.locator('#table [aria-pressed=true]').all_inner_texts()==[hand[0],hand[4]]
-                click('Draw')
+                with page.expect_response(lambda r:r.url==origin+'/api/game' and r.request.method=='POST') as draw:
+                    click('Draw')
                 ready()
+                settled_hand=draw.value.json()
+                assert settled_hand['round']==opening['round'] and settled_hand['stake']==125
+                assert settled_hand['available']==balance-125+settled_hand['gross']
+                expect(page.locator('#balance')).to_have_text(f"{settled_hand['available']/100:,.2f} bbtUSD")
+                expect(page.locator('.vp-win')).to_have_text(f"{settled_hand['gross']/100:,.2f}")
+                assert play(draw.value.request.post_data_json,draw.value.request.headers['idempotency-key']).json()==settled_hand
+                print(width,title,'verified wallet, 1.25 debit, holds, reload, draw credit and idempotent retry',flush=True)
                 expect(page.locator('.vp .piece.card')).to_have_count(5)
                 assert cards.all_inner_texts()[::4]==hand[::4]
             for _ in range(100):

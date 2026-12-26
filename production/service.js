@@ -135,7 +135,7 @@ async function route(req, env, webauthn) {
   if (protocol !== 'https:' || origin !== env.CASINO_ORIGIN) return reply(404)
   const enabled = env.ALLOW_PUBLIC_PLAY === 'true' && !!env.CASINO_DB && !!env.AUTH_LIMIT && !!env.PLAY_LIMIT
   if (pathname === '/api/health' && req.method === 'GET') {
-    return reply(200,{version:'0.2.0-alpha.13',build:env.RELEASE,play:enabled,identity:'passkey'})
+    return reply(200,{version:'0.2.0-alpha.14',build:env.RELEASE,play:enabled,identity:'passkey'})
   }
   if (assets.has(pathname) && ['GET','HEAD'].includes(req.method)) {
     const asset = await env.ASSETS.fetch(new Request(req.url,{method:req.method}))
