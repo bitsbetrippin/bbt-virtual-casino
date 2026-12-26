@@ -51,7 +51,3 @@ jobs:
           path: production/dist/worker.js
           if-no-files-found: error
           retention-days: 7
-      - name: Transport the reviewed public build for initial deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/access-player-pilot'
-        run: |
-          gzip -nc production/dist/worker.js | base64 -w 3000 | sed 's/^/ORBITAL_BUILD /'

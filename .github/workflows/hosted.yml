@@ -1,0 +1,25 @@
+name: Hosted Alpha Ten verification
+on:
+  push:
+    branches: [feat/access-player-pilot]
+    paths: ['.github/workflows/hosted.yml']
+permissions:
+  contents: read
+jobs:
+  external:
+    if: github.repository == 'bitsbetrippin/bbt-virtual-casino' && github.event.head_commit.message == 'Validate hosted Alpha Ten passkeys and settlement on d8afb86' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d8afb86bbb5321b86f731152f6dd09b4b9c7b43d
+          persist-credentials: false
+      - name: Install isolated browser
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Verify real HTTPS origin with two disposable passkeys
+        env:
+          VERIFY_RELEASE: d8afb86bbb5321b86f731152f6dd09b4b9c7b43d
+        run: python production/browser.py
