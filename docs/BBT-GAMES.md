@@ -12,7 +12,7 @@ This is a proposed address. Opening the PR does not configure DNS or release the
 | --- | --- | --- |
 | npm start | Browse the orbital floor | Static assets only |
 | npm run practice | Play, create local players, resume hands | Loopback Worker and local D1 |
-| wrangler.toml staging | Static floor and health endpoint with play disabled | No player binding |
+| wrangler.toml staging | Access-gated static floor and health endpoint with play disabled | No player binding |
 | Future public game service | Separate release under the BBT domain | Requires hosted identity, private backend and dedicated storage |
 
 Keep practice.toml local. The browser imports floor.js only on http://127.0.0.1:8787. The practice Worker checks the host, origin on writes and practice header. Do not remove those checks or expose Wrangler dev through a tunnel to enable web play.
@@ -32,7 +32,7 @@ Practice names are display labels, not unique login names. local-profile.js gene
 - public/app.js and public/stations.js map 12 pins to 18 stations. public/floor.js drives controls. public/results.js animates visible cards, dice, roulette outcomes and reel stops. Profile or operating-system reduced motion suppresses animation.
 - practice.js resolves the principal from the session. X-Player must match it and cannot select another wallet. Game actions carry the expected round, step and retry key. Replays are scoped to the reservation owner.
 - games.js determines the outcome. Local D1 batches record the reservation, action and either updated hand or settlement. Only visible state is returned. Never serve game state tables or private Worker source as static assets.
-- Run `npm test`, `python3 race.py` and `bash check-practice.sh`. The isolated browser suite includes the guest path, local registration, invalid login, player recovery, profile editing and visible result tiles. Use synthetic data only.
+- Run `npm ci --ignore-scripts`, `npm test`, `python3 race.py` and `bash check-practice.sh`. The isolated browser suite includes the guest path, local registration, invalid login, player recovery, profile editing and visible result tiles. Use synthetic data only.
 
 ## Release sequence for the proposed hostname
 
@@ -50,8 +50,27 @@ All amounts below are fictional credits. The database records 100 minor units pe
 
 **Blackjack.** With two cards of the same rank, choose Split to reserve another credit. The arrow marks the active hand. Hit or stand until both hands finish. Busts and 21 automatically advance play. Split aces receive exactly one card each. Split 21 pays even money. No resplitting or doubling after a split. Both hands face the same dealer and settle independently. A win and a loss together break even.
 
-**Hold’em.** Each side antes one credit. Before the flop and on the flop, turn and river, choose Check, Bet 1 or Fold. The practice opponent checks back or matches the bet. The maximum player commitment is five credits. Folding forfeits committed credits. A tie returns them, and a win returns the whole pot. This is a fixed practice opponent with no raises or side pots.
+**Hold’em in Deal mode.** Each side antes one credit. Before the flop and on the flop, turn and river, choose Check, Bet 1 or Fold. The practice opponent checks back or matches the bet. The maximum player commitment is five credits. Folding forfeits committed credits. A tie returns them, and a win returns the whole pot. This is a fixed practice opponent with no raises or side pots.
 
 **Recovery.** The Worker derives the stake from the game state. Each additional unit receives a separate reservation keyed by the original round plus an incrementing suffix. The original round remains the action and reload identifier. On settlement the Worker writes one receipt per reservation in the same D1 batch as the final action and removal of active state. A failed batch leaves the prior state intact. Sign back into the same profile and reopen the table to resume. Do not delete open reservations to clear a stuck hand.
 
 **Tests.** Run `node --test split.test.js` for deterministic cards, insufficient funds and rollback on a simulated second receipt failure. Fixtures use in-memory SQLite. The browser suite exercises reload after a flop bet, duplicate requests, folds and showdowns on disposable local D1. See README for the isolated runner.
+
+## Alpha 9 · Hold’em Challenge and game art
+
+Choose **Deal** for the earlier calling opponent or **Challenge** to play against a fixed strategy. The Challenge opponent acts first on each of four streets. It opens with a pocket pair, a board match, a king or ace, or a strong river hand. Otherwise it checks and may fold a weak river hand. The decision function receives only its hole cards and the revealed board. No future cards or player hand enter the decision.
+
+Against a check, check or bet one credit. Against a bet, call one, fold, or raise to two total for that street. The opponent calls raises. A raise reserves two credits atomically with a single retry key and a server-generated suffix. The player can commit up to nine credits including the ante. A fold loses the committed credits. If the opponent folds, the unmatched bet is never deducted. The opponent is simulated, with no shared player pot.
+
+The original generated illustration atlas in public/cabinets.webp contains two columns and six rows. The six slot games, both wheels, blackjack, craps, poker and baccarat use 12 panels. Blackjack tables share one panel and the poker variants share one. The art is decorative. Visible results and wallet values still come from Worker responses.
+
+## Private staging preview
+
+Install locked dependencies with npm ci --ignore-scripts. The staging entry point is staging.js. Run the staging dry run from the Foundation workflow before any separately approved deployment. No route, database or credentials are committed. The default Worker is a different entry point, so explicitly select the staging environment.
+
+1. In a restricted operator environment, configure an Access application covering the entire intended staging host. Limit access to approved testers. Keep public preview URLs and workers.dev disabled.
+2. Supply ACCESS_ISSUER as the HTTPS team origin without a trailing slash and ACCESS_AUD as the application audience through private environment configuration. Use the staging application only. No real values belong in this repo.
+3. The Worker runs before static assets. It verifies the signed Access assertion using jose and the team signing keys. Missing configuration returns 503. Missing assertions return 401 and rejected assertions return 403. The staging tests sign synthetic assertions locally and exercise wrong audiences, expiration, invalid issuers and protected assets.
+4. After a separately approved launch, verify an unauthorized browser cannot load the HTML or direct asset URLs. Confirm an approved user can browse the floor, health reports play disabled and practice routes return 404. Remove the staging route if any gate fails.
+
+This gate protects preview access only. Hosted player registration, authenticated player storage and live gameplay require a separate reviewed service. Never route public players to the loopback Worker.

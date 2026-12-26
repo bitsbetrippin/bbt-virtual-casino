@@ -3,9 +3,9 @@
 
 ![Orbital floor](public/floor.webp)
 
-**v0.2.0-alpha.8** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
+**v0.2.0-alpha.9** · Explore the approved orbital floor and its 18 planned stations. The static preview is browse-only. For local play see below. Fictional bbtUSD has no cash value.
 
-Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a glowing marker or use the full directory. Run `npm test` with Node 24. See [project state](PROJECT_STATE.md) for scope and next steps.
+Run `npm start` with Python 3 installed. Open http://127.0.0.1:8000 and select a glowing marker or use the full directory. Use Node 24. Run `npm ci --ignore-scripts` then `npm test`. See [project state](PROJECT_STATE.md) for scope and next steps.
 
 ## Play the practice floor locally
 
@@ -25,7 +25,7 @@ On Linux with Node 24, Python 3, Playwright Chromium, curl and setsid, leave por
 - European and American roulette offer single numbers, color, parity, high/low, dozens, columns, splits, streets, corners and six-lines. Multi-number selections exclude zero pockets.
 - Four blackjack tables support hit, stand, opening double down and one equal-rank split with a fresh one- or seven-deck shoe.
 - Craps supports pass, don’t pass (bar 12) and field (double on 2 and 12). Baccarat uses an eight-deck shoe with Player, Banker and Tie.
-- Heads-up Texas Hold’em offers check, fold or one 1-credit bet per street. The practice opponent checks back or calls. No raises or multiplayer.
+- Texas Hold’em offers Deal for a passive opponent or Challenge for an opponent that can check, bet and fold. Raise to two credits once per street against an opening bet. No multiplayer.
 - Video poker offers holds and one draw for Jacks or Better, Deuces Wild and Double Bonus Poker.
 
 The single-player practice build is unfinished. Keep the practice database local and separate from any authenticated environment.

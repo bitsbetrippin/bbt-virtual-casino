@@ -101,7 +101,8 @@ export function advance(state,action){
    action===who?(who==='Tie'?900:who==='Banker'?195:200):who==='Tie'?100:0)
  }
  if(start){
-  if(action!=='Deal') return null
+  if(id==='9-0'&&action==='Challenge') state.challenge=true
+  else if(action!=='Deal') return null
   state.deck=shoe(station.zone==='Blackjack'&&id!=='7-0'?7:1)
   state.hand=state.deck.splice(0,station.zone==='Video poker'?5:2)
   state.house=state.deck.splice(0,2)
@@ -149,6 +150,7 @@ export function advance(state,action){
   const [text,gross]=poker(final,id)
   return done(display(final)+'\n'+text,gross)
  }
+ if(id==='9-0'&&state.challenge) return challenge(state,action)
  if(id==='9-0'){
   if(!start&&!['Fold','Check','Bet 1'].includes(action)) return null
   state.bets=(state.bets||0)+(action==='Bet 1'?1:0)
@@ -163,4 +165,49 @@ export function advance(state,action){
   return done(shown+'\nOpponent '+display(house)+'\n'+names[a[0]]+' vs '+names[b[0]],diff>0?stake*2:diff===0?stake:0,{stake})
  }
  return null
+}
+// The opponent sees only its hole cards and the current board.
+export function opponent(cards,board){
+ const [a,b]=cards.map(rank)
+ const paired=board.some(c=>[a,b].includes(rank(c)))
+ if(a===b||paired||Math.max(a,b)>=13) return 'bet'
+ if(board.length===5){
+  const strength=best(cards.concat(board))[0]
+  if(strength>=3) return 'bet'
+  if(strength===0&&Math.max(a,b)<=9) return 'fold'
+ }
+ return 'check'
+}
+function challenge(state,action){
+ const {house,hand,deck}=state
+ const step=state.step||0
+ const visible=i=>deck.slice(0,[0,3,4,5,5][i])
+ if(step>4) return null
+ if(!step) state.units=1
+ const previous=step?opponent(house,visible(step-1)):null
+ let units=state.units
+ if(step){
+  if(action==='Fold') return {text:'Folded',gross:0,stake:units*100}
+  if(previous==='bet'){
+   if(!['Call 1','Raise 2'].includes(action)) return null
+   units+=action==='Raise 2'?2:1
+  }else{
+   if(!['Check','Bet 1'].includes(action)) return null
+   if(action==='Bet 1'){
+    if(previous==='fold') return {text:'Opponent folded · Uncalled bet returned',gross:units*200,stake:units*100}
+    units++
+   }
+  }
+ }
+ const board=visible(step)
+ const stake=units*100
+ const move=step<4?opponent(house,board):null
+ const betting=move==='bet'
+ const text=['Preflop','Flop','Turn','River','Showdown'][step]+' · Pot '+(2*units+Number(betting))+
+  ' bbtUSD\nYou '+display(hand)+'\nBoard '+(display(board)||'—')
+ if(step<4) return {text:text+(betting?'\nOpponent bets 1':'\nOpponent checks'),
+  actions:betting?['Call 1','Raise 2','Fold']:['Check','Bet 1','Fold'],stake}
+ const a=best(hand.concat(board)),b=best(house.concat(board)),diff=compare(a,b)
+ return {text:text+'\nOpponent '+display(house)+'\n'+names[a[0]]+' vs '+names[b[0]],stake,
+  gross:diff>0?stake*2:diff===0?stake:0}
 }

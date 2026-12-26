@@ -46,12 +46,15 @@ export default {
   // Derive exposure only from the server engine. Each increase requires a
   // separate reservation in the same transaction as the action and state.
   const units=(output.stake??100)/100
-  if(!Number.isInteger(units)||units<prior||units>prior+1||units>5) throw Error('Invalid stake transition')
+  if(!Number.isInteger(units)||units<prior||units>prior+(state.challenge?2:1)||units>(state.challenge?9:5)) throw Error('Invalid stake transition')
   state.units=units
   const response=JSON.stringify({...output,id,round,step:++state.step})
   const batch=[]
   const leg=i=>i===0?round:round+'-extra-'+i
-  if(!running||units>prior) batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v3',100)",leg(units-1),owner,key,id))
+  for(let i=running?prior:0;i<units;i++){
+   const requestId=running&&i>prior?key+'-raise':key
+   batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v4',100)",leg(i),owner,requestId,id))
+  }
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
   if(output.gross!==undefined){
    const payouts=output.payouts||Array(units).fill(output.gross/units)
