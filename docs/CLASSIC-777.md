@@ -1,0 +1,35 @@
+# BBT Classic 777
+
+## Game contract
+
+This station uses fictional bbtUSD. It has no real-money value, purchases, transfers, redemption or prizes. Three independent server draws select center stops on three circular 25-stop strips. Each neighboring symbol is part of its strip. The only selection inputs are the number of lines (1–27) and line bet (0.25–5.00 in 0.25 steps). The total is their product, at most 135.00. The Worker ignores supplied payouts, stakes and stops. It samples unsigned random words with rejection before reduction to 25. Each of the 15,625 ordered stop triples is equally likely.
+
+The first line reads the middle row. Higher settings add paths in [order](../public/classic-math.js). At 27 every possible choice of one visible row on each reel is active. Each line pays its single best match from the left, and paid amounts add. The credit shown is the entire return, including any returned stake. Net equals paid minus the entire wager. Neighboring lines share symbols and are correlated.
+
+| Match | Gross multiple of line bet | Outcomes per single line |
+| --- | ---: | ---: |
+| Three red sevens | 777 | 1 |
+| Three diamonds | 300 | 8 |
+| Three BBT coins | 150 | 8 |
+| Three BARs | 45 | 64 |
+| Three bells | 24 | 64 |
+| Three cherries | 20 | 27 |
+| Three plums | 18 | 64 |
+| Three lemons | 15 | 125 |
+| First two cherries, third different | 5 | 198 |
+| First cherry, second different | 1 | 1,650 |
+
+Run `node classic-audit.js` for the full enumeration. Each line returns 15,000 units in 15,625 spins in the complete sample space, for 96% theoretical return. This long-run mean does not predict a session. A single line returns something 14.1376% of the time and more than the stake 3.5776% of the time. For all 27 these are 69.92% and 27.8336%. Triple sevens on an active line have probability lines / 15,625. The highest possible combined return at 27 lines is 1,086 line units (5,430.00 at maximum denomination).
+
+## Design references
+
+- [Ainsworth Reel Hot 7s Classic](https://www.agtslots.com/us/games/reel-hot-7s-classic) documents a three-reel cabinet with 5 or 9 lines and quarter denomination support. BBT extends the idea to 27 paths.
+- [Michael Shackleford's multi-line example](https://wizardofodds.com/games/slots/appendix/4/) illustrates symbol frequencies, three matches, left cherry prefixes and why multiple lines share outcomes.
+- [Harrigan and Dixon, 2009, Table 1](https://epe.bac-lac.gc.ca/100/201/300/jrn_gambling_issues/html/2009/no23/issue23/pdfs/06harrigan.pdf?nodisclaimer=1#page=7) reports a range of returns and hit frequencies across versions. BBT retains the existing floor's 96% slot baseline and uses its own strips, paytable and graphics. No universal hit rate is assumed.
+- [Stepper reel control](https://patents.google.com/patent/US5938529A/en) describes independently driving the reels and landing at prescribed stops. [Motor timing examples](https://patents.justia.com/patent/9165434) informed the roll speed. Display timing never changes the draw.
+
+## Milestone 1 · Math and wallet
+
+The new selector sends both fields in cents and line count. A single atomic reservation and receipt use the existing schema with ruleset `classic-777-v1`. Retries preserve the request key and both settings. Existing v4 browsers without either field retain their advertised original 1-credit rules until refreshed. Other games reject the extra fields. No migration or database reset is needed.
+
+Local checks passed 36 Node tests, including all 540 settings, the exact enumeration, both request modes, insufficient funds, isolated accounts and replay conflicts. The SQLite race harness passed activation and spending contention. This checkpoint leaves the live Worker unchanged. Before deployment, reverting the changes is sufficient. After deployment, restore the preceding Worker and asset set together and retain every journal row.

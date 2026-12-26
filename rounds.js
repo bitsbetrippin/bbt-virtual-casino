@@ -13,11 +13,20 @@ export async function rounds(req,DB,owner,bindIntent=false){
   if(!key || !/^[0-9a-f-]{36}$/.test(key)) return reply({},400)
   const input=await req.json().catch(()=>null)
   if(!input||typeof input.action!=='string') return reply({},400)
-  const intent=JSON.stringify([input.id,input.round??null,input.step,input.action])
+  const classic=input.lines!==undefined||input.unit!==undefined
+  const fields=[input.id,input.round??null,input.step,input.action]
+  if(classic) fields.push(input.lines,input.unit)
+  const intent=JSON.stringify(fields)
   const lookup=()=>sql(`SELECT a.response${bindIntent?',i.intent':''} FROM practice_actions a
     JOIN reservations r USING(round_id) ${bindIntent?'LEFT JOIN public_requests i ON i.request_id=a.request_id':''}
     WHERE a.request_id=? AND r.player_id=?`,key,owner).first()
-  const replay=async row=>bindIntent&&row.intent!==intent?reply({},409):reply({...JSON.parse(row.response),available:await balance()})
+  const replay=async row=>{
+   const saved=JSON.parse(row.response)
+   if(bindIntent&&row.intent!==intent) return reply({},409)
+   if((classic||saved.lines!==undefined)&&(saved.id!==input.id||saved.unit!==input.unit||
+      saved.lines!==input.lines||input.action!=='Spin'||input.step!==0||input.round!=null)) return reply({},409)
+   return reply({...saved,available:await balance()})
+  }
   const previous=await lookup()
   if(previous) return replay(previous)
   const running=await active()
@@ -25,12 +34,14 @@ export async function rounds(req,DB,owner,bindIntent=false){
   const state=running?JSON.parse(running.state):{id:input.id,round:crypto.randomUUID(),step:0}
   if(state.id!==input.id||state.step!==input.step) return reply({},409)
   const prior=state.units||1
-  const output=advance(state,input.action)
+  const output=advance(state,input.action,input)
   if(!output) return reply({},400)
   const {id,round}=state
   // Derive exposure only from the server engine. Each increase requires a
   // separate reservation in the same transaction as the action and state.
-  const units=(output.stake??100)/100
+  // Classic settles one atomic reservation for all lines, in minor units.
+  const stake=classic?output.stake:100
+  const units=classic?1:(output.stake??100)/100
   if(!Number.isInteger(units)||units<prior||units>prior+(state.challenge?2:1)||units>(state.challenge?9:5)) throw Error('Invalid stake transition')
   state.units=units
   const response=JSON.stringify({...output,id,round,step:++state.step})
@@ -38,7 +49,7 @@ export async function rounds(req,DB,owner,bindIntent=false){
   const leg=i=>i===0?round:round+'-extra-'+i
   for(let i=running?prior:0;i<units;i++){
    const requestId=running&&i>prior?key+'-raise':key
-   batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,'floor-v4',100)",leg(i),owner,requestId,id))
+   batch.push(sql("INSERT INTO reservations(round_id,player_id,request_id,game,ruleset,stake) VALUES(?,?,?,?,?,?)",leg(i),owner,requestId,id,classic?'classic-777-v1':'floor-v4',stake))
   }
   batch.push(sql('INSERT INTO practice_actions VALUES(?,?,?,?)',key,round,state.step,response))
   if(bindIntent) batch.push(sql('INSERT INTO public_requests(request_id,intent) VALUES(?,?)',key,intent))
@@ -53,7 +64,7 @@ export async function rounds(req,DB,owner,bindIntent=false){
   catch(error){
    const retry=await lookup()
    if(retry) return replay(retry)
-   if(await balance()<100||running||await active()||String(error).includes('UNIQUE')) return reply({},409)
+   if(await balance()<stake||running||await active()||String(error).includes('UNIQUE')) return reply({},409)
    throw error
   }
   return replay({response,intent})
