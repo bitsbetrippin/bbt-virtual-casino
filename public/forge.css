@@ -43,6 +43,11 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-bloom .cf-valley{height:24%}
 .cf-sky,.cf-weather,.cf-reels,.cf-effects{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .cf-effects{z-index:4}
+.cf-weather,.cf-reels,.cf-effects{will-change:transform}
+.cf-pot{position:absolute;left:39.064%;top:35.96%;width:34.44%;height:55.13%;pointer-events:none}
+.cf-landscape{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:100%;aspect-ratio:2/1}
+.cf-bloom .cf-landscape{width:auto;box-shadow:0 0 7cqw 3cqw #03171a}
+.cf-bloom .cf-valley{background:repeating-conic-gradient(from 0deg,#103b38 0deg 10deg,#0a4939 11deg 22deg)}
 .cf-ribbon{height:5.9%;padding:0 1.65cqw;display:flex;align-items:center;gap:1.7cqw;background:linear-gradient(#093929,#072620 50%,#02181b 54%,#0b3822);border-block:.45cqw ridge #ffd074;font:700 2.5cqw/1.06 Arial,sans-serif}
 .cf-ribbon [data-ways]{font:900 2.48cqw/1 Georgia,serif;color:#ffda6e;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .cf-ribbon [data-event]{flex:1;border-left:1px solid #e6bb5173;padding-left:.95cqw;color:#fffbdf}
@@ -95,16 +100,17 @@ dialog.forge{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;max-w
 .cf-receipt{white-space:pre-line;color:#9bfacb}
 @media(prefers-reduced-motion:no-preference){
  .cf-banner,.cf-pick button{animation:cf-unfold .39s ease-out}
- .cf-choice button[data-open=false]{animation:cf-bob 2.4s ease-in-out infinite}
- .cf-choice button:nth-child(2n){animation-delay:-1.2s}
- .cf-moving .cf-prize{animation:cf-pulse 1.45s ease-in-out infinite alternate}
- .cf-prize:nth-child(odd){animation-delay:-.66s}
+ .cf-choice button[data-open=false] canvas{animation:cf-bob 2.4s ease-in-out infinite}
+ .cf-choice button:nth-child(2n) canvas{animation-delay:-1.2s}
+ .cf-moving .cf-prize span{animation:cf-pulse 1.45s ease-in-out infinite alternate}
+ .cf-prize:nth-child(odd) span{animation-delay:-.66s}
 }
 @keyframes cf-pulse{to{filter:brightness(1.23)}}
 @keyframes cf-unfold{0%{opacity:.1;transform:perspective(70cqw) rotateX(68deg) scale(.68)}75%{transform:scale(1.05)}}
 @keyframes cf-bob{50%{transform:translateY(-.7cqw);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.cf-valley{transition:none}}
 .quiet .cf-valley{transition:none}
+.quiet .forge *{animation:none!important}
 @media(max-width:980px),(max-aspect-ratio:6/5){
  .forge[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:0 0 10px}
  .cf-nav{position:relative;inset:auto;width:min(100%,620px);padding:7px 9px 10px;gap:5px;flex-shrink:0}

@@ -42,7 +42,7 @@ function markup(demo){
  <div class="cf-prizes">${prize(3)}${prize(2)}${prize(1)}${prize(0)}</div>
  <div class="cf-scene">
  <div class="cf-valley" aria-label="Finn the goldsmith at the enchanted forge">
- <canvas class="cf-sky" width="2128" height="1064"></canvas><canvas class="cf-weather"></canvas>
+ <div class="cf-landscape"><canvas class="cf-sky" width="2128" height="1064"></canvas><canvas class="cf-pot" width="650" height="520"></canvas><canvas class="cf-weather"></canvas></div>
  </div>
  <div class="cf-ribbon"><span data-ways>1,024 ways</span><span data-event role="status"></span></div>
  <div class="cf-field">
@@ -204,7 +204,7 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
    if(data.jackpot!=null){
     picks();meter()
     await delay(630)
-    choice.hidden=true;artwork.celebrate()
+    choice.hidden=true;describe();artwork.celebrate()
     await flourish(tiers[data.jackpot]+' jackpot',credits(prizes[data.jackpot]*data.stake)+' bbtUSD',2100)
    }else if(action.startsWith('Pick')){
     choice.hidden=true;artwork.celebrate()
@@ -283,6 +283,7 @@ export async function mountForge({submit,leave,demo,images=['forge-tiles.jpg','f
  q('[data-info]').onclick=showRules;q('[data-close]').onclick=()=>info.close()
  const exit=()=>{
   if(busy)return
+  scene=null
   artwork.close();root.close();leave()
  }
  root.oncancel=e=>{e.preventDefault();exit()}

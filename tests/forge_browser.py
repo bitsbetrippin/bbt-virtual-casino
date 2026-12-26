@@ -43,6 +43,8 @@ with sync_playwright() as p:
         print('Viewport',w,dims,flush=True)
         assert dims[0]==dims[1] and dims[2]+1>=dims[3] and len(dims)==4,dims
         if w==390:capture('phone')
+    # Let the new viewport's resize observer and static landscape settle.
+    page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(0))))')
     click('Spin')
     settled()
     assert float(root.get_attribute('data-fps'))>0

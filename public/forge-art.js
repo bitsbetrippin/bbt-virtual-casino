@@ -171,7 +171,9 @@ export function renderForge(root,art,hit){
  top.getContext('2d').drawImage(art.back,0,0,top.width,top.height)
  let board=welcome,fill=0,spin=null,seq=null,raf=0,visible=false,painted=false,last=0,active=false
  let flight=[],lamps=[],spot=null
- const skyFx=get('.cf-weather')
+ const skyFx=get('.cf-weather'),cauldron=get('.cf-pot')
+ const reels=wheels.getContext('2d',{alpha:false})
+ let shown=-1,motionWidth=2160
  const setSize=(el,max)=>{
   const w=Math.min(max,Math.ceil(el.clientWidth*devicePixelRatio))
   const h=Math.ceil(w*el.clientHeight/Math.max(1,el.clientWidth))
@@ -179,7 +181,8 @@ export function renderForge(root,art,hit){
  }
  function resize(){
   if(!visible)return
-  setSize(wheels,2160);setSize(skyFx,2160);setSize(fx,1680)
+  if(!spin)setSize(wheels,2160)
+  setSize(skyFx,840);setSize(fx,1000)
   painted=false
   if(!spin)drawStill()
   if(quiet())atmosphere(0)
@@ -188,7 +191,7 @@ export function renderForge(root,art,hit){
  // Each column uses a repeatable decorative belt while the server is pending.
  // When the receipt arrives, enqueue its exact cells above the visible window.
  function drawColumn(col,offset,items,rows,glow){
-  const ctx=wheels.getContext('2d'),w=wheels.width/5,h=wheels.height/rows
+  const ctx=reels,w=wheels.width/5,h=wheels.height/rows
   const x=Math.floor(col*w),cw=Math.ceil(w)
   ctx.save();ctx.beginPath();ctx.rect(x,0,cw,wheels.height);ctx.clip()
   ctx.fillStyle='#061422';ctx.fillRect(x,0,cw,wheels.height)
@@ -247,7 +250,12 @@ export function renderForge(root,art,hit){
   for(let i=0;i<6;i++){c.rotate(tau/6);badge(c,-4,-36,8,36,3,'#db8730')}
   ellipse(c,0,0,14,14,'#ffdb5d')
   c.restore()
-  c.drawImage(art.pot(fill),693,319,611,489)
+  if(shown!==fill){
+   const k=cauldron.getContext('2d')
+   k.clearRect(0,0,650,520)
+   k.drawImage(art.pot(fill),0,0)
+   shown=fill
+  }
   for(let i=0;i<21;i++){
    const u=(i*.293+time*.116)%1
    const x=990+Math.sin(time*.99+i*4.7)*318,y=593-u*337
@@ -266,14 +274,15 @@ export function renderForge(root,art,hit){
   c.setTransform(fx.width/1000,0,0,fx.width/1000,0,0)
   c.clearRect(0,0,1000,H)
   if(!flight.length&&!spot)return
-  const dest={x:564,y:top.clientHeight/top.clientWidth*550}
+  const ratio=top.clientWidth/fx.clientWidth
+  const dest={x:500+64*ratio,y:top.clientHeight/fx.clientWidth*550}
   const rect=wheels.getBoundingClientRect(),scale=1000/rect.width,dy=(rect.y-fx.getBoundingClientRect().y)*scale
   for(const o of flight){
    const p=cap((now-o.start)/o.duration)
    if(p<=0)continue
    const coin=o.kind==='coin',spark=o.kind==='wild'
    const x=(o.r+.5)*200,y=dy+(o.j+.5)*rect.height*scale/board[0].length
-   const a=coin?x:spark?328:dest.x,b=coin?y:spark?92:dest.y
+   const a=coin?x:spark?500-172*ratio:dest.x,b=coin?y:spark?92*ratio:dest.y
    const u=coin?dest.x:x,v=coin?dest.y:y
    const X=a+(u-a)*p+Math.sin(Math.PI*p)*o.arc,Y=b+(v-b)*p-Math.sin(Math.PI*p)*182
    if(p<1){
@@ -362,14 +371,23 @@ export function renderForge(root,art,hit){
    }
    const t0=performance.now(),landed=[false,false,false,false,false]
    const old=board
-   let data,failed,readyAt,first,previous,frames=0,longest=0
+   let data,failed,readyAt,first,previous,frames=0,longest=0,late=0
+   // Keep the normal framebuffer native. If several early callbacks miss
+   // two refreshes, sample only the moving reels at a smaller resolution.
+   setSize(wheels,motionWidth)
    promise.then(v=>{data=v;readyAt=performance.now()-t0},e=>{failed=e})
    await new Promise((resolve,reject)=>{
     spin=now=>{
      try{
       if(failed)throw failed
       first??=now
-      if(previous)longest=Math.max(longest,now-previous)
+      if(previous){
+       longest=Math.max(longest,now-previous)
+       if(now-previous>30&&++late===2&&wheels.width>1120&&now-t0<850){
+        motionWidth=1080
+        setSize(wheels,motionWidth)
+       }
+      }
       previous=now;frames++
       const time=now-t0,ramp=144,v=fast?.024:.021
       for(let r=0;r<5;r++)if(!landed[r]){
@@ -393,6 +411,7 @@ export function renderForge(root,art,hit){
        },rows)
       }
       if(landed.every(Boolean)){
+       if(longest<25)motionWidth=2160
        spin=null
        root.dataset.fps=((frames-1)*1000/Math.max(1,now-first)).toFixed(1)
        root.dataset.gap=longest.toFixed(1)
@@ -404,6 +423,7 @@ export function renderForge(root,art,hit){
    board=data.frame.grid.map(c=>c.slice())
    for(const [r,row,old] of data.frame.added)board[r][row]=old
    fill=data.frame.oldPot
+   setSize(wheels,2160);drawStill()
    await impact(data.frame)
    return data
   }finally{active=false}
@@ -418,6 +438,9 @@ export function renderForge(root,art,hit){
   },
   meter(n){fill=n;atmosphere(performance.now())},
   celebrate(){if(!quiet()){spot=performance.now();wake()}},
-  close(){visible=false;cancelAnimationFrame(raf);raf=0;spot=null;flight=[]}
+  close(){
+   visible=false;cancelAnimationFrame(raf);raf=0;spot=null;flight=[]
+   fx.getContext('2d').reset()
+  }
  }
 }
