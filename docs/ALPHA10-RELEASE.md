@@ -9,3 +9,13 @@ Verified the active zone and existing production D1 in the same account. The onl
 Applied 0001, 0002, 0003, 0005 and 0007 in that order. Never apply the obsolete spins table or local credential migration here. Re-read the D1 migration journal and compared all 31 named definitions against the clean local schema including 15 triggers and the balances view. Quick check returned ok. Foreign key check returned no violations. Verified zero players without inserting any production fixtures.
 
 Rollback is application-only. Stop writes and preserve all tables, grants, reservations, receipts and hands. Do not restore an empty snapshot over player activity. Reconcile any later drift before reopening. This milestone does not authorize the website link. Hosted evidence is still required.
+
+## Production Worker · 2026-12-26 UTC
+
+Released v0.2.0-alpha.10 from d8afb86bbb5321b86f731152f6dd09b4b9c7b43d to [Orbital Casino](https://casino.bitsbetrippin.io/). The compiled Worker SHA-256 is `dfe24fe141c31f8f3ed830c64bbfacd58d122360809a108f2852ea6f645a7635`. The public upload contains ten allowlisted assets. The practice profile module, local secrets and practice configuration are excluded.
+
+Node passed 35 tests. Local HTTPS Chromium with virtual passkeys completed the 18-station test at 1440 and 390. See [Public player](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907970) and [Foundation](https://github.com/bitsbetrippin/bbt-virtual-casino/actions/runs/51887907988). Local verification is independent of live gameplay.
+
+First published the same build with play off. Verified the dedicated production database binding, two rate limiters, assets, exact custom domain, disabled workers.dev and preview URLs. Read back the production health endpoint before and after enabling play. The anonymous profile, wrong origin, local practice API, practice.toml and profile.js boundaries passed. The independent hosted run is pinned to the release commit.
+
+For rollback withdraw the Games link and roll back to the preceding play-disabled version of this same Worker. Verify /api/health reports play false, the game API is closed and the database binding is intact. Never roll back the data with the application. See [public player operations](PUBLIC-PLAYER.md).
